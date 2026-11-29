@@ -304,7 +304,7 @@ def recommendOf = { String game ->
         }
         match + '|' + set.join(' ')
     }.join(';') }
-def linkPlayOf = { String game -> tsvRows(game, 'link_play').any { it.size() > 1 && it[1].trim() == '1' } ? '1' : '' }   // opt-in join settings only for profiles with checked Link Play
+def linkPlayOf = { String game -> tsvRows(game, 'link_play').any { it.size() > 1 && it[1].trim() == '1' } ? '1' : '' }   // opt-in Multiplayer settings only for profiles with link_play 1
 // PEANUTS: game.tsv aspect_plan rows (dm/host/aspect_plan.h): "<main build>,<kind>,m0x<offset>,<expected word>", ';' between them. The loader makes the game's own
 // 16:9 number the picture's shape for a game that needs no camera code of its own. Such a profile gets Game settings > Display > Fill (GameSettings.fillable); fixed
 // shapes under Aspect ratio are its aspect rows, if it has any (aspectsOf)

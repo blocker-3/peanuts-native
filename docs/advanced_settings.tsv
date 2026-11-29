@@ -47,7 +47,10 @@ DM_CODEC_STATS	developer	Diagnostics			text			both
 DM_CODEC_THREAD	developer	Performance			text			both						
 DM_COOP	developer	Game			text			both						
 DM_COOP_INTERNET	developer	Game			text			both						
+DM_COOP_NICK	developer	Game			text			both						
 DM_COOP_ROOM	developer	Game			text			both						
+DM_COOP_ROOM_NAME	developer	Game			text			both						
+DM_COOP_SLOTS	developer	Game			text			both						
 DM_COPY_GAME_RESOURCES	developer	Game			text			both						
 DM_COPY_ROMFS	developer	Packing			text			both						
 DM_CRA_LIB	developer	Diagnostics			text			both						

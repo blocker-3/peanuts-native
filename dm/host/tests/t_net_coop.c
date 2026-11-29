@@ -1,6 +1,5 @@
-// Optional co-op host seam: real portable module, no server or game assets.
-// Build with NX_COOP_VENDOR=1 and the pinned module's ldn/vnet/mpnet/plat/auth/disc
-// sources. Each mode runs in a fresh process because the node is created once.
+// Optional co-op host seam: the real module (dm/peanuts/coop_eden, with ENet), no room server or game assets: "enabled" joins 127.0.0.1, where nothing listens,
+// so the node stays out of a room. Build with NX_COOP_VENDOR=1 (Makefile: net-coop). Each mode runs in a fresh process because the node is created once.
 #include "../hle.h"
 // Keep plain SDK overloads in this seam without registering unrelated services.
 #pragma push_macro("HLE_FORCE")
@@ -40,7 +39,7 @@ static int has(const uint64_t *s, int fd) { return !!(s[fd >> 6] & (1ull << (fd 
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : "enabled";
     int enabled = !strcmp(mode, "enabled") || !strcmp(mode, "select-race");
-    unsetenv("DM_UID"); unsetenv("DM_COOP_JOIN"); unsetenv("DM_COOP_ROOM"); unsetenv("DM_COOP_RELAY");
+    unsetenv("DM_COOP_NICK"); unsetenv("DM_COOP_ROOM"); unsetenv("DM_COOP_ROOM_NAME"); unsetenv("DM_COOP_SLOTS");
     setenv("DM_COOP_INTERNET", "0", 1);
     if (!strcmp(mode, "unset")) unsetenv("DM_COOP");
     else setenv("DM_COOP", enabled ? "join:127.0.0.1" :

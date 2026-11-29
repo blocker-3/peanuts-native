@@ -45,28 +45,25 @@ endforeach()
 file(GLOB HOST_C CONFIGURE_DEPENDS ${HOST}/*.c)
 list(REMOVE_ITEM HOST_C ${HOST}/hle_movie_avc.c)   # VideoToolbox: dm/host/plat/movie_avc_android.c stands in
 list(APPEND HOST_C ${HOST}/plat/plat_android.c ${HOST}/plat/movie_avc_android.c ${HOST}/plat/front_android.c)
-# Local wireless (nn::ldn) over IP: pokopia-native's portable co-op module, wired by dm/host/hle_coop.c and inert unless DM_COOP is set. The module is a pinned
-# third-party source the tree vendors separately (dm/third_party/pokopia-coop by default; -DNX_COOP_VENDOR_DIR=<dir> builds against a copy elsewhere). Where it is absent
-# the host builds as before: NX_COOP_VENDOR=0, dm_coop_node() is NULL and every hook keeps its offline answer
-# Tested dependency: Dittobyte/Recompia runtime/third_party/pokopia-coop at 75dae2f2ccdada74e6b8ba12ea7de30560a84221.
-# Preserve the MIT originals' notices and Recompia extension attribution. Vendoring/licence changes are a separate maintainer-owned version bump.
-set(NX_COOP_VENDOR_DIR "${TP}/pokopia-coop" CACHE PATH "The portable co-op module's sources (coop.h and its .c files)")
+# Local wireless (nn::ldn) over IP: PEANUTS: the co-op module dm/peanuts/coop_eden, an Eden-compatible multiplayer room (GPL-3.0-or-later, ported from Eden; its
+# LICENSE.md) over ENet (dm/third_party/enet, MIT). Wired by dm/host/hle_coop.c and inert unless DM_COOP is set. -DNX_COOP=OFF builds the host without it: NX_COOP_VENDOR=0,
+# dm_coop_node() is NULL and every hook keeps its offline answer.
+option(NX_COOP "Local wireless over an Eden-compatible multiplayer room (DM_COOP)" ON)
+set(NX_COOP_VENDOR_DIR "${ROOT}/dm/peanuts/coop_eden" CACHE PATH "The co-op module's sources (coop.h and its .c files)")
 set(NX_COOP_VENDOR 0)
-if(EXISTS "${NX_COOP_VENDOR_DIR}/coop.h")
-  set(COOP_C)
-  if(NOT EXISTS "${NX_COOP_VENDOR_DIR}/coop_int.h")
-    message(FATAL_ERROR "Incomplete co-op module: missing coop_int.h in NX_COOP_VENDOR_DIR")
-  endif()
-  foreach(part ldn vnet mpnet plat auth disc)
-    if(NOT EXISTS "${NX_COOP_VENDOR_DIR}/coop_${part}.c")
-      message(FATAL_ERROR "Incomplete co-op module: missing coop_${part}.c in NX_COOP_VENDOR_DIR")
-    endif()
-    list(APPEND COOP_C "${NX_COOP_VENDOR_DIR}/coop_${part}.c")
-  endforeach()
+set(COOP_LIBS)
+if(NX_COOP AND EXISTS "${NX_COOP_VENDOR_DIR}/coop.h")
+  file(GLOB COOP_C CONFIGURE_DEPENDS ${NX_COOP_VENDOR_DIR}/*.c)
   list(APPEND HOST_C ${COOP_C})
+  add_library(enet STATIC ${TP}/enet/callbacks.c ${TP}/enet/compress.c ${TP}/enet/host.c ${TP}/enet/list.c ${TP}/enet/packet.c ${TP}/enet/peer.c ${TP}/enet/protocol.c ${TP}/enet/unix.c)
+  target_include_directories(enet PUBLIC ${TP}/enet/include)
+  # what ENet's own configure finds on bionic
+  target_compile_definitions(enet PRIVATE HAS_FCNTL=1 HAS_POLL=1 HAS_GETADDRINFO=1 HAS_GETNAMEINFO=1 HAS_INET_PTON=1 HAS_INET_NTOP=1 HAS_MSGHDR_FLAGS=1 HAS_SOCKLEN_T=1)
+  target_compile_options(enet PRIVATE -O2 -w -fvisibility=hidden)
+  set(COOP_LIBS enet)
   set(NX_COOP_VENDOR 1)
 else()
-  message(STATUS "co-op module not found at ${NX_COOP_VENDOR_DIR}: local wireless stays offline (NX_COOP_VENDOR=0)")
+  message(STATUS "co-op module off (NX_COOP=${NX_COOP}, ${NX_COOP_VENDOR_DIR}): local wireless stays offline (NX_COOP_VENDOR=0)")
 endif()
 # Audio (AAudio, in hle_audio.c), AAC and H.264 (AMediaCodec), input, motion, rumble and the JNI bindings: dm/host/android
 file(GLOB HOST_ANDROID_C CONFIGURE_DEPENDS ${HOST}/android/*.c)
@@ -146,7 +143,7 @@ function(nxhost_add tgt game)
   set_source_files_properties(${VKA_C} PROPERTIES COMPILE_OPTIONS -O2)
   target_link_options(${tgt} PRIVATE -Wl,-Bsymbolic -Wl,--no-undefined -Wl,--error-limit=0 -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libnxhost.map)
   set_target_properties(${tgt} PROPERTIES LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/libnxhost.map)
-  target_link_libraries(${tgt} PRIVATE vpx dav1d zstddec aaudio mediandk android log m dl z)   # libvulkan.so is opened at run time (vka_dev.c)
+  target_link_libraries(${tgt} PRIVATE ${COOP_LIBS} vpx dav1d zstddec aaudio mediandk android log m dl z)   # libvulkan.so is opened at run time (vka_dev.c)
 endfunction()
 
 # PEANUTS: one libnxhost.so for every title (-PnxGenericHost=true), no per-title game_profile.h/vk_prewarm_seed.h custom
@@ -175,7 +172,7 @@ function(nxhost_add_generic tgt)
   set_source_files_properties(${VKA_C} PROPERTIES COMPILE_OPTIONS -O2)
   target_link_options(${tgt} PRIVATE -Wl,-Bsymbolic -Wl,--no-undefined -Wl,--error-limit=0 -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libnxhost.map)
   set_target_properties(${tgt} PROPERTIES LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/libnxhost.map)
-  target_link_libraries(${tgt} PRIVATE vpx dav1d zstddec aaudio mediandk android log m dl z)
+  target_link_libraries(${tgt} PRIVATE ${COOP_LIBS} vpx dav1d zstddec aaudio mediandk android log m dl z)
 endfunction()
 
 if(NX_GENERIC_HOST)

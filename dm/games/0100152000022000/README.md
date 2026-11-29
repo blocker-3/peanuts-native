@@ -57,6 +57,15 @@ The game builds Mii heads from the console's MiiModel system data, starting at b
 
 - The spin-wait search with the lock, test and store rules finds `main` 25 → 26 loops (a state setter like Breath of the Wild's, `main+0x715df8`) and one loop wider in `subsdk0` (the movie library's thread loop, `0x24118`) ([development.md, Power](../../../docs/development.md#power)).
 
+<!-- PEANUTS begin: local wireless -->
+## Local wireless (Android)
+
+**Works, hosted on the phone with Eden joining (current).** The main menu's Wireless Play is the game's local wireless, through Pia over `nn::ldn`. `link_play 1` gives it the Android launcher's Multiplayer row (join an Eden-compatible room or host one on the phone: [Opt-in LDN sessions and virtual UDP sockets](../../../docs/reference/services.md#opt-in-ldn-sessions-and-virtual-udp-sockets)), as for FANTASY LIFE i ([0100755017EE0000](../0100755017EE0000/README.md)). On a Retroid Pocket (Turnip) the phone hosted Wireless Play 1P › Create Room, Eden v0.2.1 on a PC joined, and both went from the character select into the race. It took the host fixes under "Found on this game" below and, on the PC, Eden's Network Interface set to the LAN adapter. Not yet run: the phone joining an Eden room, two phones, a full race or a second race, and the system driver (open).
+
+Pia's socket is UDP port 12345. The host broadcasts most of its traffic to the room's .255 (packets of 196, 660, 692, 1348 and 1396 bytes, about 20 a second each), and the joining station answers with unicasts. Pia's step names are strings near `main+0xf11000`–`0xf14300` (`CreateMeshJob::SetupLocalPlayerInfo`, `LocalMatchCreateSessionJob::CompleteFailure`); its job runner is `main+0xb4aa1c`, and `main+0x919d2c` completes a job with the error at `[x1]`.
+
+<!-- PEANUTS end -->
+
 <!-- PEANUTS begin: picture shapes -->
 ## Picture shapes (Android)
 
@@ -92,6 +101,10 @@ General host changes first needed here; each applies to every game:
 - **The Mii database and the MiiModel stand-in** (`hle_mii.c`, `dm_mii_standin`, `MountSystemData`), **the add-on content cache sized as Horizon's RomFS working memory** (`romfs_work_size`), **device save data as a save of its own** for a game that mounts account save data too (`<DM_SAVE>_device`) and **SDK 4's DeviceSink** (`g_sink4`): [Mii database answered by the host](../../../docs/reference/services.md#mii-database-answered-by-the-host), [System data stand-in for the MiiModel archive](../../../docs/reference/services.md#system-data-stand-in-for-the-miimodel-archive), [Add-on content mount cache sized as RomFS working memory](../../../docs/reference/services.md#add-on-content-mount-cache-sized-as-romfs-working-memory), [Device and account save data as two saves](../../../docs/reference/services.md#device-and-account-save-data-as-two-saves), [SDK 4: DeviceSink is command 0xf of 0x130 bytes](../../../docs/reference/audio.md#sdk-4-devicesink-is-command-0xf-of-0x130-bytes).
 - **The audio renderer's update lock read off each SDK's `Update`** (`update_lock`): [The renderer's update lock (`update_lock`)](../../../docs/reference/audio.md#the-renderers-update-lock-update_lock).
 - **The zero cube for a 2D array of fewer than six layers in a cube slot** (`tex_fit`): [A 2D texture in a cube slot binds the zero cube](../../../docs/reference/rendering.md#a-2d-texture-in-a-cube-slot-binds-the-zero-cube).
+- **Socket error numbers and the non-blocking flag on room sockets**: [Room socket error numbers and the non-blocking flag](../../../docs/reference/services.md#room-socket-error-numbers-and-the-non-blocking-flag).
+- **The network type of a hosted room**: [Local wireless network type](../../../docs/reference/services.md#local-wireless-network-type).
+- **Play history keys when a session is set up**: [Play history keys for players met in a session](../../../docs/reference/services.md#play-history-keys-for-players-met-in-a-session).
+- **Eden on a Tailscale interface stalls the race start**: [A room member that sends its broadcasts to itself](../../../docs/reference/services.md#a-room-member-that-sends-its-broadcasts-to-itself).
 
 ## Open
 

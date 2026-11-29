@@ -40,7 +40,7 @@ public final class GameHelp {
         m.put("Switch 2 Edition", "Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.");
         m.put("Full vegetation", "All grass and foliage, or less of it for less work on the GPU.");
         m.put("Hidden layers off", "Skips layers the picture covers anyway. Faster; turn it off if something is missing from the picture.");
-        m.put("Link Play", "Plays together with a PC that hosts the game.");
+        m.put("Multiplayer", "Play local multiplayer over Wi-Fi or the internet, with Eden or other phones.");
         m.put("Game language", "The language the game starts in. Default follows the phone's language where the game has it.");
         m.put("Time of day", "The clock the game sees, for its day and night. From the next start.");
         // Controls

@@ -105,6 +105,13 @@ taps it, from the public GitHub release pages of [MrPurple666/purple-turnip](htt
 and [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers);
 thanks to their authors. Each download keeps its own licence: Mesa's Turnip driver is MIT-licensed, Qualcomm's Adreno driver binaries are proprietary.
 
+**Local wireless over an Eden-compatible room is GPL-3.0-or-later.** [`dm/peanuts/coop_eden`](../dm/peanuts/coop_eden/LICENSE.md) is a C port of the multiplayer room, the LDN emulation
+and the virtual sockets of [Eden](https://git.eden-emu.dev/eden-emu/eden) (`src/network/room.cpp`, `room_member.cpp`, `src/core/internal_network/socket_proxy.cpp`,
+`src/core/hle/service/ldn/lan_discovery.cpp`; from yuzu and Citra), GPL-3.0-or-later ([COPYING](../dm/peanuts/coop_eden/COPYING)). By default the host links it
+(`NX_COOP`), so an APK or `libnxhost.so` built with it is a combined work under GPL-3.0-or-later as a whole, like the others here; `-DNX_COOP=OFF` builds without it. It is inert
+unless `DM_COOP` is set. Its transport is [ENet](https://github.com/lsalzman/enet) 1.3.18 by Lee Salzman (MIT), unmodified, in
+[`dm/third_party/enet`](../dm/third_party/enet/README.md) with its license notice.
+
 **The optional Mario Kart World camera and 2D layer aspect (`dm/host/android/mkw_wide.c`, with the five gates in `dm/games/0400C3F00006E000/patches.py`) is GPL-3.0-or-later.**
 The sites (the camera aspect stores, DrawInfo's projection getter calls and the rows read of 1.8.0) and the idea of widening a view's aspect where it is stored and keeping the 2D layer in the middle 16:9 come from adriadam10's [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (MIT; `recomp/patches-mkw-180.txt`, `runtime/core/boot/patches.c`). The Android file re-expresses them as host callbacks on rewriter gates (the original instruction of a site is a branch in two cases, so the gates sit on the instruction before it), keeps the game's frame 16:9 and adds the vertical field-of-view correction for pictures narrower than 16:9. It lives under `dm/host/android/` so the Mac and iPhone builds do not include it.
 

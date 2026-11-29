@@ -8,6 +8,8 @@ program_id	0100755017EE0000
 name	FANTASY LIFE i: The Girl Who Steals Time
 ipa	FantasyLifeITheGirlWhoStealsTime.ipa
 app_category	public.app-category.games
+# local wireless over an Eden-compatible room: the launcher's Multiplayer row (README.md, Local wireless)
+link_play	1
 
 # ---- Versions ----
 # PEANUTS: 2.2.0 changes only main; its subsdk0 and sdk are byte-identical to 1.5.0's. The shader tables are the union of both versions

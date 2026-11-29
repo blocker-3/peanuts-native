@@ -40,8 +40,8 @@ Default for all: off. See the game's page in [Games](Games) for the current stat
 ### Cheats
 Ocarina of Time and Fire Emblem: Fortune's Weave have a **Cheats** switch (Experimental, off by default) and a **Cheat files** sheet. See [Cheats](Cheats).
 
-### Link Play
-- Pokémon Pokopia (`0400A3A01EE4C000`) has a **Link Play** row: an opt-in way for the phone to join a world hosted on a PC (in Recompia). You enter the host's IPv4 address, and for Internet / Tailscale its room code. It applies at the next start; the choices are **Off** and **Join PC host** (shown as **Join PC host - same Wi-Fi** or **Join PC host - Internet / Tailscale**). In the game you then use PC > Link Play > Local connection > Visit.
+### Multiplayer
+- FANTASY LIFE i (`0100755017EE0000`) has a **Multiplayer** row for playing its local multiplayer over the network, with Eden or other phones. Pick **Join a room** and enter the host's IPv4 address, or **Host a room** to play on this phone. A nickname and room password are optional. Changes take effect next time you start the game. See [Multiplayer](Multiplayer).
 
 ### Game language
 - **What it does:** the language the game starts in. **Phone's language · …** (the default) follows the phone when the game offers that language, else English (US); or pick one of the game's own languages. The list is the game's own.

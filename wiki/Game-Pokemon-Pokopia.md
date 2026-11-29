@@ -12,7 +12,7 @@ Supported. It plays at about 60 fps on both the system driver and Turnip in the 
 | Version | update 655360 (title screen says Ver. 2.0.1) |
 | Frame rate | About 60 fps in the opening and first area (system driver and Turnip) |
 | Driver | Turnip is the safer pick; see below |
-| Game-specific settings | Link Play, Time of day |
+| Game-specific settings | Multiplayer, Time of day |
 
 ## Settings that matter for this game
 
@@ -20,9 +20,9 @@ Supported. It plays at about 60 fps on both the system driver and Turnip in the 
 |---|---|---|---|---|
 | Resolution (Game resolution) | The game's own dynamic resolution steps in 32x18 pixel levels from 960x540 up to at most 1920x1080 (the game's table has 34 sizes; its lists use the lower ones); Phone 720p lowers the top step to 1280x720. | If the frame rate is under target. | On a Samsung S25 Ultra on Turnip the GPU took about 36 ms a frame (23 fps) at the game's own sizes and 28 ms (31 fps) at Phone 720p. A scene with a heavy luminance pass is not helped by size. That test was before newer fixes, so your numbers may differ. | Phone 1080p |
 | Time of day | Row on the Game tab: the game's day and night follow your phone's clock, set under Settings > System. | If the day and night cycle is wrong. | See [Game settings](Settings-Game). | Settings default |
-| Link Play (Game settings > Game) | Experimental multiplayer: join a compatible PC host over the network. No Nintendo online services. See [Multiplayer](Multiplayer). | Only if you run a compatible PC host. | Applies at the next start. The PC host must use matching settings or it cannot be found. | Off |
+| Multiplayer (Game settings > Game) | Experimental multiplayer: join a compatible PC host over the network. No Nintendo online services. See [Multiplayer](Multiplayer). | Only if you run a compatible PC host. | Applies at the next start. The PC host must use matching settings or it cannot be found. | Off |
 
-<!-- TODO screenshot: Game settings page of Pokopia (Game tab, Link Play and Time of day) -->
+<!-- TODO screenshot: Game settings page of Pokopia (Game tab, Multiplayer and Time of day) -->
 
 ## Drivers
 

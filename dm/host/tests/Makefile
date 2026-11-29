@@ -663,15 +663,17 @@ $(B)/t_android_memu: t_android_memu.c $(VKA)/vka_memu_spv.c $(VKA)/vka_memu_spv.
 $(B)/t_android_spvpatch: t_android_spvpatch.c $(VKA)/vka_spvpatch.c $(VKA)/vka_spvpatch.h $(VKA)/vka_selftest_spv.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_spvpatch.c $(VKA)/vka_spvpatch.c
 
-# Optional local-wireless host checks. COOP_DIR is the separately pinned module;
-# the default test run does not require it or open any network connection.
-COOP_DIR ?= ../../third_party/pokopia-coop
-COOP_TEST_SRC = $(addprefix $(COOP_DIR)/coop_,ldn.c vnet.c mpnet.c plat.c auth.c disc.c)
-COOP_TEST_LIBS = $(if $(filter Darwin,$(shell uname -s)),-ldns_sd,)
+# Optional local-wireless host checks: the co-op module (PEANUTS: dm/peanuts/coop_eden, an Eden-compatible room) and the ENet it talks through.
+# The default test run does not open any network connection beyond a failed loopback connect.
+COOP_DIR ?= ../../peanuts/coop_eden
+ENET_DIR = ../../third_party/enet
+COOP_TEST_SRC = $(addprefix $(COOP_DIR)/,coop_ldn.c coop_vnet.c eden_room.c eden_server.c eden_wire.c) 	$(addprefix $(ENET_DIR)/,callbacks.c compress.c host.c list.c packet.c peer.c protocol.c unix.c)
+COOP_TEST_DEFS = -DHAS_FCNTL=1 -DHAS_POLL=1 -DHAS_GETADDRINFO=1 -DHAS_GETNAMEINFO=1 -DHAS_INET_PTON=1 -DHAS_INET_NTOP=1 -DHAS_MSGHDR_FLAGS=1 -DHAS_SOCKLEN_T=1
+COOP_TEST_LIBS = $(B)/zstddeclib.o -lpthread
 $(B)/t_net_eventfd: t_net_eventfd.c ../hle_net.c ../hle_coop.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_net_eventfd.c
-$(B)/t_net_coop: t_net_coop.c ../hle_net.c ../hle_offline.c ../hle_coop.c ../hle_coop.h ../hle.h ../dm.h $(GAME_H) $(COOP_TEST_SRC) | $(B)
-	$(CLANG) -O1 -g -Wall -Wno-unused-function -DNX_COOP_VENDOR=1 -I.. $(GINC) -I$(COOP_DIR) -o $@ t_net_coop.c $(COOP_TEST_SRC) $(COOP_TEST_LIBS)
+$(B)/t_net_coop: t_net_coop.c ../hle_net.c ../hle_offline.c ../hle_coop.c ../hle_coop.h ../hle.h ../dm.h $(GAME_H) $(COOP_TEST_SRC) $(B)/zstddeclib.o | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -DNX_COOP_VENDOR=1 $(COOP_TEST_DEFS) -I.. $(GINC) -I$(COOP_DIR) -I$(ENET_DIR)/include -o $@ t_net_coop.c $(COOP_TEST_SRC) $(COOP_TEST_LIBS)
 .PHONY: net-eventfd net-coop
 net-eventfd: $(B)/t_net_eventfd
 	$(B)/t_net_eventfd
