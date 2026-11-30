@@ -7,8 +7,8 @@ Games with this setting: FANTASY LIFE i: The Girl Who Steals Time (`0100755017EE
 
 ## Status
 
-Experimental. Mario Kart 8 Deluxe works with the phone hosting Wireless Play and Eden on a PC joining: both get from the character select into the race. Joining an
-Eden room from the phone, two phones, and FANTASY LIFE i with a second player haven't been tried yet. If you try it, please open an issue with your phone, its GPU
+Experimental. Both games work with the phone hosting a room and Eden on a PC joining over the same network: in Mario Kart 8 Deluxe, both get from the
+character select into the race; in FANTASY LIFE i, the two play together. Joining an Eden room from the phone and two phones haven't been tried yet. If you try it, please open an issue with your phone, its GPU
 driver, and what the other player used (Eden version, or their phone).
 
 ## What you need
