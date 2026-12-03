@@ -742,6 +742,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Check:** `t_present_crop`: the window's crop wins, the layer crop is used without one, one larger than the texture is ignored, and a real `nvnQueuePresentTexture` queues the layer crop (that check fails with the old call). On an iPhone 15 Pro in handheld mode Link's Awakening's picture fills the screen's height.
 - **Found on:** [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md#rendering) (1.1.0, handheld mode on the iPhone).
 
+### A block-compressed texture is read back decoded on request
+
+- **Symptom:** a companion that wants a picture the game keeps as a static compressed sprite (FINAL FANTASY VI's world map, 800x800, VkFormat 137 = BC3) cannot get it from the texture readback: R8 and RGBA8 only, so a request for it answers NOT_FOUND by size and MISMATCH by address, and the page keeps "No map here" on the world map.
+- **Cause:** none wrong; the extension never covered block formats, and a module cannot read the pixels from guest memory (the texture's storage holds Tegra block-linear bytes, and finding the NVN texture behind a Unity sprite is not a stable chain).
+- **Fix:** a Peanuts request flag, `EDEN_DSMOD_TEXTURE_DECODE_BLOCKS`: with format RGBA8 the picker also takes a BC1 to BC5 image (`VKA_RB_F_BC*`, `vka_rb_format_class`), `vka_rb_record` copies its blocks, and the callback decodes them (`shim/pn_bc_decode.h`) to R, G, B, A bytes. General (no game rule); costs nothing until a module asks. Eden's runtime answers the unknown bit INVALID, so the companion keeps its fallback there ([PORT.md](../../dm/peanuts/rt/PORT.md)).
+- **Check:** `svc_test` (the broker with a BC3 image: a mismatch without the flag, decoded with it, INVALID for R8, the decoder's BC1 / BC4 rules). On the Duo (Turnip and the system driver) the world map reads once a session (`world map read (800x800 ..., 1 candidates)`) and the companion's picture matches the game's own, rows flipped as for any Unity texture.
+- **Found on:** FINAL FANTASY VI (`0100AA001415E000`; its profile and note are a separate pull request; world map, Duo, Turnip and the system driver).
+
 ## Blend, depth and stencil
 
 ### Ten attachment records for eight colors and depth-stencil
