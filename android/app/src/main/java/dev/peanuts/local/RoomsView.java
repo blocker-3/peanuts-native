@@ -58,6 +58,9 @@ public final class RoomsView {
 
         /** Whether a tap may join it: compatible, and a free place (or a room the game has not opened yet) */
         public boolean joinable() { return compat == RoomCompat.OK && !(max > 0 && count >= max); }
+
+        /** True once the host has opened the room in the game (the announcement then has a player count). Only then can anyone connect to the host */
+        public boolean open() { return max > 0; }
     }
 
     /** The list for this title's page; onPick runs on the main thread with a room that answered */
@@ -326,7 +329,10 @@ public final class RoomsView {
             }, "peanuts-rooms-cover").start();
         }
 
-        /** A tap: the room must answer on its port first (the beacon may be stale), then onPick; else P6's card, with Try again */
+        /**
+         * A tap: for an open room, try to connect first (the list may be out of date), then call onPick; if that fails, show P6's card with Try again.
+         * For a room that isn't open yet, call onPick without trying (LocalText.afterProbe)
+         */
         void pick(Room room, View mark, ProgressBar wait) {
             if (probing) return;
             probing = true;
@@ -339,8 +345,9 @@ public final class RoomsView {
                     mark.setVisibility(View.VISIBLE);
                     wait.setVisibility(View.GONE);
                     if (a.isFinishing() || a.isDestroyed() || !root.isAttachedToWindow()) return;
-                    if (ok) onPick.accept(room);
-                    else LocalPage.explain(a, LocalText.unreached(room.name), () -> pick(room, mark, wait));
+                    LocalText.Why w = LocalText.afterProbe(ok, room.open(), room.name);
+                    if (w == null) onPick.accept(room);
+                    else LocalPage.explain(a, w, () -> pick(room, mark, wait));
                 });
             }, "peanuts-rooms-probe").start();
         }

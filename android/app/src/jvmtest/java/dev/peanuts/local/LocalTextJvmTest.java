@@ -71,6 +71,17 @@ public final class LocalTextJvmTest {
         eq(w.again, true, "Try again");
         eq(LocalText.unreached(null).title, "Couldn't reach the room", "a room by its code");
         eq(LocalText.UNREACHABLE, "Couldn't reach the room. " + LocalText.REACH, "the reach sentence with the shown words");
+        // after trying to connect to a picked room: the host accepts connections only after its game opens the room, so a room not open yet starts anyway
+        eq(LocalText.afterProbe(true, true, "Lena"), null, "an open room that could be reached");
+        eq(LocalText.afterProbe(true, false, "Lena"), null, "a room not open yet that could be reached (the list was out of date)");
+        eq(LocalText.afterProbe(false, false, "Lena"), null, "a room not open yet: it can't be reached, start anyway");
+        w = LocalText.afterProbe(false, true, "Lena");
+        eq(w.title, "Couldn't reach Lena's room", "an open room that could not be reached");
+        eq(w.again, true, "with Try again");
+        eq(LocalText.notOpenYet(mk, "Lena"), "Lena hasn't opened Wireless Play yet. You can start your game now and join Lena's session once they open it.",
+                "P7 and T3 for a room not open yet, Mario Kart");
+        eq(LocalText.notOpenYet(null, null), "The host hasn't opened the game's local play yet. You can start your game now and join their session once they open it.",
+                "any other game, a room by its code");
 
         // P7 and T3: a room
         String[] s = LocalText.joinSteps(mk, "Lena", "Mia");

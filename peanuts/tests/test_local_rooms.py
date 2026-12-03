@@ -112,7 +112,7 @@ class View(unittest.TestCase):
         v = src('RoomsView.java')
         self.assertEqual(v.count('onPick.accept('), 1)
         self.assertIn('boolean ok = RoomBrowser.reachable(room.host, room.port);', v)
-        self.assertIn('if (ok) onPick.accept(room);', v)
+        self.assertIn('if (w == null) onPick.accept(room);', v)   # connected, or the room is not open yet (LocalText.afterProbe)
         self.assertIn('if (room.joinable()) pick(room, mark, wait);', v)
         self.assertIn('else if (onFocus == null) LocalPage.explain(a, why(room), null);', v)   # P6: a room that cannot be joined says why
 
@@ -124,7 +124,7 @@ class View(unittest.TestCase):
 
     def test_texts(self):
         v = src('RoomsView.java')
-        for t in ('LocalText.NO_ROOMS', 'LocalText.empty(', 'LocalText.unreached(room.name)', 'LocalText.players(f.txt.count, f.txt.max)',
+        for t in ('LocalText.NO_ROOMS', 'LocalText.empty(', 'LocalText.afterProbe(ok, room.open(), room.name)','LocalText.players(f.txt.count, f.txt.max)',
                   'LocalText.otherVersion(room.display, here.display)', 'LocalText.OTHER_GAMES', 'LocalText.LOOKING', '"Different mods"', '"Build first"',
                   '"Not in your games"', '"Other game"', '"Full"', '"Needs a newer Peanuts"', '"Host needs to update Peanuts"'):
             self.assertIn(t, v)

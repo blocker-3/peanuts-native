@@ -144,6 +144,20 @@ public final class LocalText {
     /** A room the probe could not reach (P6's join failed): Try again */
     public static Why unreached(String host) { return new Why(host == null ? "Couldn't reach the room" : unreachable(host), REACH, true); }
 
+    /**
+     * What to do after trying to connect to a room picked in the list: null to start the game, else P6's card to show.
+     * The host accepts connections only after its game opens the room (dm/peanuts/coop/coop_mpnet.c). Until then the room is announced with c=-, and
+     * no connection can succeed. Start the game anyway: the joining game keeps calling the host until the room opens (station_timers). If an open room
+     * can't be reached, the two devices can't see each other on this network.
+     */
+    public static Why afterProbe(boolean reached, boolean open, String host) { return reached || !open ? null : unreached(host); }
+
+    /** P7 and T3: the line shown in place of "Room reached" when the host hasn't opened the room in the game yet */
+    public static String notOpenYet(String[] play, String host) {
+        return (host == null ? "The host" : host) + " hasn't opened " + (play == null ? "the game's local play" : play[1]) + " yet. You can start your game now and join "
+                + (host == null ? "their" : host + "'s") + " session once they open it.";
+    }
+
     // ---- P7 and T3: a room ----
 
     public static final String SAME_GAME = "Same game", READY = "Ready", SAME_VERSION = "Same version", SAME_MODS = "Same mods";

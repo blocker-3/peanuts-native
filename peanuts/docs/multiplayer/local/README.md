@@ -53,8 +53,12 @@ a glance at another app is fine, but after about five seconds (another app, or t
    **Join**.
 4. In the game, open its local play and pick the host's session, as on a Switch.
 
-If Peanuts cannot reach the room, it says **Couldn't reach the room** and offers **Try again** or **Start anyway** (the host may not
-have opened the game's room yet).
+You see **Room not open yet** until the host opens the game's local play (in Mario Kart 8 Deluxe, "Wireless Play", then "Create
+Room"). You can still tap the room and start your game. Open the game's local play, and you can join the host's session as soon as
+they open it.
+
+If you can't connect to a room that is open, you see **Couldn't reach the room** and **Try again**. With a room code or an address
+you also get **Start anyway**, because the host may not have opened the room yet.
 
 ## During the game: Players
 

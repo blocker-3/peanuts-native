@@ -184,7 +184,18 @@ class Controller(unittest.TestCase):
     def test_unjoinable_rooms_explain(self):
         v = src('RoomsView.java')
         self.assertIn('else if (onFocus == null) LocalPage.explain(a, why(room), null);', v)   # P6 instead of nothing
-        self.assertIn('else LocalPage.explain(a, LocalText.unreached(room.name), () -> pick(room, mark, wait));', v)   # P6's Try again
+        self.assertIn('else LocalPage.explain(a, w, () -> pick(room, mark, wait));', v)   # P6's Try again (LocalText.afterProbe: an open room that could not be reached)
+
+    def test_room_not_open_yet_joins_unreached(self):
+        """The host accepts connections only after its game opens the room, so no one can connect to a room not open yet: joining from the list starts the game anyway"""
+        v, t = src('RoomsView.java'), src('PlayTogether.java')
+        self.assertIn('public boolean open() { return max > 0; }', v)
+        self.assertIn('LocalText.Why w = LocalText.afterProbe(ok, room.open(), room.name);', v)
+        self.assertIn('LocalText.Why w = LocalText.afterProbe(ok, r.open(), r.name);', t)   # T3's A
+        self.assertIn('if (w == null && to != null) start(a, p, g, to, p::close);', t)
+        self.assertEqual(t.count('LocalText.notOpenYet('), 2)   # T3's details and P7's card show it in place of "Room reached"
+        self.assertIn('if (r.open()) PUi.add(card, LocalPage.check(a, LocalText.REACHED, LocalText.JUST_NOW), 12);', t)
+        self.assertIn('.setNeutralButton("Start anyway", (x, w) -> start(a, p, g, to, closeJoin))', t)   # a code keeps its own choice
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
