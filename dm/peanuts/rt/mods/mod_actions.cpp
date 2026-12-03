@@ -359,7 +359,8 @@ std::optional<std::array<s32, 4>> ModRuntime::FindWidgetRect(size_t page_index,
 
 ModRuntime::ActionResult ModRuntime::RunAction(const Action& action, const StateSnapshot& snapshot,
                                                std::optional<s64> payload,
-                                               const std::array<s32, 4>* tap_origin) {
+                                               const std::array<s32, 4>* tap_origin,
+                                               bool from_enforce) {
     if (!IsOwnerContext()) {
         return ActionResult::Refused;
     }
@@ -384,9 +385,17 @@ ModRuntime::ActionResult ModRuntime::RunAction(const Action& action, const State
                 std::format("DSMod: action '{}' refused: enabled_bind '{}{}' = {}", action.name,
                             action.enabled.negate ? "!" : "", action.enabled.point,
                             gate ? std::format("{}", *gate) : std::string{"missing"});
-            LOG_INFO(Core, "{}", line);
-            trace(line);
+            // PEANUTS: an enforce rule re-runs its action every period, and a closed gate is the
+            // idle state of a button action (FINAL FANTASY RESONANCE's bc.press.*). Log that
+            // refusal once, when the action enters it, not on every tick.
+            if (!from_enforce || enforce_refusal_logged.insert(action.name).second) {
+                LOG_INFO(Core, "{}", line);
+                trace(line);
+            }
             return ActionResult::Refused;
+        }
+        if (from_enforce) {
+            enforce_refusal_logged.erase(action.name);
         }
     }
     if (action.value_from_payload && !payload.has_value()) {

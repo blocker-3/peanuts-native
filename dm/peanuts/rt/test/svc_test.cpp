@@ -224,7 +224,7 @@ void TestReadback() {
     CHECK(broker.Poll(ticket, out.data(), out.size(), &info, now) == EDEN_DSMOD_TEXTURE_MISMATCH);
     g_images[11].cand.current = 1;
 
-    // The limits: a companion that asks every tick gets two a second and two at once, whatever it asks for
+    // The limits: a companion that asks every tick gets eight a second (this host's PnMaxPerSecond) and two at once, whatever it asks for
     now += std::chrono::seconds{2};
     const int before = g_submits;
     int accepted = 0, limited = 0, busy = 0;
@@ -240,7 +240,7 @@ void TestReadback() {
         }
         now += std::chrono::microseconds{16667};
     }
-    CHECK(accepted == g_submits - before && accepted >= 9 && accepted <= 11 && limited == 300 - accepted && busy == 0);
+    CHECK(accepted == g_submits - before && accepted >= 39 && accepted <= 41 && limited == 300 - accepted && busy == 0);
     // No present (the game paused): two tickets stay open, a third is BUSY, and each fails after its 2 s
     now += std::chrono::seconds{2};
     const u64 t1 = broker.Request(&rq, &status, now);

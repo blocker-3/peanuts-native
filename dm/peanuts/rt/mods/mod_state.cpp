@@ -1492,7 +1492,7 @@ void ModRuntime::ApplyEnforceRules(const StateSnapshot& snapshot) {
         }
         const auto action = manifest.actions.find(rule.action);
         if (action != manifest.actions.end()) {
-            RunAction(action->second, snapshot);
+            RunAction(action->second, snapshot, std::nullopt, nullptr, true);
         }
     }
 }

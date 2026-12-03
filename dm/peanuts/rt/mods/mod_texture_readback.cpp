@@ -32,6 +32,9 @@ static_assert(EDEN_DSMOD_TEXTURE_REQUIRE_REDRAWN == VideoCore::DSMod::ReadbackRe
 
 constexpr auto Timeout = std::chrono::milliseconds{EDEN_DSMOD_TEXTURE_TIMEOUT_MS};
 constexpr auto RateWindow = std::chrono::seconds{1};
+// PEANUTS: the replay's copy rides in the present's own command buffer (one image-to-buffer copy, no extra submission, no wait), so this host accepts more requests a second
+// than the emulator's two; the open tickets stay at EDEN_DSMOD_TEXTURE_MAX_IN_FLIGHT.
+constexpr std::size_t PnMaxPerSecond = 8;
 
 class GpuBackend final : public TextureReadbackBackend {
 public:
@@ -87,7 +90,7 @@ u64 TextureReadbackBroker::Request(const EdenDsmodTextureRequest* request, s32* 
     while (!accepted.empty() && now - accepted.front() >= RateWindow) {
         accepted.pop_front();
     }
-    if (accepted.size() >= EDEN_DSMOD_TEXTURE_MAX_PER_SECOND) {
+    if (accepted.size() >= PnMaxPerSecond) {
         out = EDEN_DSMOD_TEXTURE_RATE_LIMITED;
         return 0;
     }

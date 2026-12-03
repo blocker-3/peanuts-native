@@ -605,7 +605,10 @@ static void rt_pad_stick(void *u, size_t player, int stick, float x, float y) {
     pthread_mutex_unlock(&g_vpad_mu);
 }
 
+// The runtime's own log lines, from any of its threads. Android drops app lines below Error on user builds, so each line also goes to the game log
+// through LOG (one locked stderr write, safe from any thread); the runtime's Error and Critical lines carry the [RED] prefix.
 static void rt_log(int level, const char *where, const char *msg) {
+    LOG("%s[rt] %s %s %s", level >= 4 ? "[RED] " : "", level >= 4 ? "ERROR" : level == 3 ? "WARNING" : "INFO", where ? where : "", msg ? msg : "");
     __android_log_print(level >= 4 ? ANDROID_LOG_ERROR : level == 3 ? ANDROID_LOG_WARN : ANDROID_LOG_INFO, "peanuts", "[rt] %s: %s", where ? where : "", msg ? msg : "");
 }
 
