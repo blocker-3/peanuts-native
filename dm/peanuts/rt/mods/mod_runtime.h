@@ -1219,7 +1219,11 @@ private:
     /// when there was one -- a page action's Grow/Shrink transition defaults to it.
     ActionResult RunAction(const Action& action, const StateSnapshot& snapshot,
                            std::optional<s64> payload = std::nullopt,
-                           const std::array<s32, 4>* tap_origin = nullptr); // mod_actions.cpp
+                           const std::array<s32, 4>* tap_origin = nullptr, // mod_actions.cpp
+                           bool from_enforce = false);
+    /// PEANUTS: actions whose last enforce run was refused by a closed enabled_bind; a refusal is
+    /// logged when an action enters this set, not on every tick it stays in it.
+    std::set<std::string> enforce_refusal_logged;
     // mod_actions.cpp
     /// The rect of the widget named `id` on `page_index`, expanded (so {i}/x_bind resolved),
     /// or nullopt when the page/id doesn't resolve to one. Used to resolve a page action's

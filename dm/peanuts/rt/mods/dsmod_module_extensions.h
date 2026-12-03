@@ -278,7 +278,12 @@ const EdenDsmodModuleDataExtensions* eden_dsmod_get_data_extensions(uint32_t ver
 #define EDEN_DSMOD_TEXTURE_MAX_SIDE 2048u
 #define EDEN_DSMOD_TEXTURE_MAX_BYTES (16u * 1024u * 1024u)
 #define EDEN_DSMOD_TEXTURE_MAX_IN_FLIGHT 2u
-#define EDEN_DSMOD_TEXTURE_MAX_PER_SECOND 2u
+// PEANUTS: 8, not Eden's 2. The host enforces it (TextureReadbackBroker::Request), a module only
+// reads it to pace itself. On this host the copy rides in the present's own command buffer (one
+// image-to-buffer copy, no extra submission, no wait), and a minimap that follows the player needs
+// several copies a second. The cap limits what a module asks for: a companion built against 2
+// asks for at most 2 a second and still works. The open tickets stay at MAX_IN_FLIGHT.
+#define EDEN_DSMOD_TEXTURE_MAX_PER_SECOND 8u
 #define EDEN_DSMOD_TEXTURE_TIMEOUT_MS 2000u
 
 // Optional selector flags for EdenDsmodTextureRequest::flags (0 = none: any plain texture of the
