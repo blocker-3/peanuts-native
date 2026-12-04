@@ -70,6 +70,12 @@ Guest threads, their synchronization and how the host schedules them. Each entry
   unbounded Apple audio-unit construction deadlock. The preemption regression
   gates a native helper, verifies that a same-core signaller returns while the
   peer joins it, then checks completion, the join result and nested host work.
+- **Movie and video decoder teardown joins (resolved):**
+  - **Symptom:** a stall when a game ends a movie or finalizes a video decoder; other guest threads on the same core stop until the join returns.
+  - **Cause:** `md_free` (`hle_movie.c`) and `cv_dec_fin` (`hle_codec_video.c`) joined their pump, worker and decode threads with a raw `pthread_join` on the guest thread, which keeps the guest core held while the helper only blocks. Before the fix, 20 minutes of Minecraft Dungeons play on a Thor (Turnip) had about 11 non-load stalls of 90 ms or more, 2 of them over 700 ms, many right after a `[movie] Stop`; after it, 12 minutes had 2 of about 105 ms and 1 of 9 movie stops was followed by one. The player saw no freeze in those 12 minutes, against full-game freezes before; the two 105 ms stalls left were not noticeable.
+  - **Fix:** the three joins use `dm_host_thread_join`.
+  - **Found on:** Minecraft Dungeons (`01006C100EC08000`, profile in pull request #1400).
+  - Other raw joins on guest threads still open: `hle_audio.c` (298, 450, 650) and `hle_audren_svc.c` (288).
 - **Scope:** these are cooperative thread-SVC handoffs, not a complete asynchronous guest scheduler. The optional `core_preempt` profile key (`DM_CORE_PREEMPT=0` / `1` overrides it) additionally checks already-runnable peers after every thread SVC; it defaults off. Historically that broader policy moved [Super Mario Bros. Wonder](../../dm/games/010015100B514000/README.md)'s first frame from 0.6 s to 2.9 s by waiting for busy decompression threads. Wake-triggered handoffs apply with either setting.
 
 ### Guest main-thread handoff polling during frame pacing
@@ -358,3 +364,10 @@ The yield back-off (`DM_SPIN=backoff=`), yield pacing (`DM_SPIN=pace=0`) and the
 - **Fix:** a thread woken by a non-blocking wake SVC (`0x11`, `0x1B`, `0x1D`, `0x35`; not a self wake, not a host-owned thread) keeps its waker until it blocks (`wake_by`, `hle_thread.c`). Save requests (`hle_fs.c`: mounting, committing and unmounting a save, path operations on a save mount, file operations on a save transaction's descriptors) call `dm_thread_save_request`, which waits up to 200 ms for that waker to leave its wake SVC, as a native wait (a same-core waker is not held), then sleeps what is left of the 200 µs round trip. Every other request, and a waker already back for 200 µs, pays nothing; `dm_thread_service_request` keeps its 5 ms bound.
 - **Check:** `make -C dm/host/tests GAME=<id> preempt` (`woken cross-core save worker`, `narrowed save request`). On the game: a fault-injected 150 ms stall after the wake deadlocks the first save load without the fix and completes every commit with it.
 - **Found on:** [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) 1.9.0 (`ksys::SaveMgr`'s `SaveMgrThread`; issues [#299](https://github.com/igawa6/peanuts-native/issues/299), [#673](https://github.com/igawa6/peanuts-native/issues/673)), [Super Mario 3D World + Bowser's Fury](../../dm/games/010028600EBDA000/README.md) 1.2.2 (the World 2-3 course-clear autosave, [#1041](https://github.com/igawa6/peanuts-native/issues/1041)), and Super Mario Odyssey's `al::SaveDataDirector` ([#76](https://github.com/igawa6/peanuts-native/issues/76)), by [pull request #1267](https://github.com/igawa6/peanuts-native/pull/1267).
+
+### DM_HITCH_DUMP never fires on Android
+
+- **Symptom:** `DM_HITCH_DUMP=<ms>[:<s>]` on a phone run logs nothing, however long the frame loop stalls.
+- **Cause:** `hitch_main` (`hle_thread.c`) stays idle while `dm_present_ns` is 0, and its only store was in the Metal host's present, which is gone. Android presents through `mtl_present` in `vka_worker.c`, which never stored it.
+- **Fix:** `mtl_present` stores the host monotonic time into `dm_present_ns` on every present (the same `CLOCK_MONOTONIC` as `now_ns()`).
+- **Found on:** every game on Android; seen on Minecraft Dungeons (`01006C100EC08000`, profile in pull request #1400).

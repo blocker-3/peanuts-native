@@ -273,6 +273,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - `[RED] thread 0x... still not suspended after more than 1 second (stuck in host code?)` followed by a permanent stall at startup or during garbage collection. → [Pausing a guest thread blocked in a native HLE wait](../reference/threads.md#pausing-a-guest-thread-blocked-in-a-native-hle-wait)
 - every save slot shows NO DATA and `Play Time 0 mins`, right after "Save was successful" and with a save imported from elsewhere, though the files are there and a commit is logged. Reopening the save screen reads no save file (`DM_FS=1`). The terms of service come back at every boot, since the system data save is refused too. → [File system calls are service requests](../reference/threads.md#file-system-calls-are-service-requests)
 - "Saving..." stays on screen for good, now and then, after an autosave or a manual save; later saves softlock and Load shows no saves. The log has the save's writes but no `save commit`, and the thread dump shows the game's save thread back in `WaitProcessWideKeyAtomic` (`0x1c`), woken last by the main thread. → [Woken save workers](../reference/threads.md#woken-save-workers)
+- `DM_HITCH_DUMP=<ms>[:<s>]` on a phone run logs nothing, however long the frame loop stalls. → [DM_HITCH_DUMP never fires on Android](../reference/threads.md#dm_hitch_dump-never-fires-on-android)
 
 ## Services and SDK calls
 
