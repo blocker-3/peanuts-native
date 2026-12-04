@@ -230,6 +230,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - a companion's load plan is never installed: `main could not be patched with the game's threads stopped (40 tries: 40 times they did not all stop, …)`, every launch, with frame generation off. Its writes "with the game stopped" time out the same way. A `DM_CTL` `dump` line shows one game thread `waits:running/not waiting` with a host pc, almost no CPU and a handful of SVCs in minutes. → [Socket Poll waits are native waits](../reference/threads.md#socket-poll-waits-are-native-waits)
 - `[RED] thread 0x... still not suspended after more than 1 second (stuck in host code?)` followed by a permanent stall at startup or during garbage collection. → [Pausing a guest thread blocked in a native HLE wait](../reference/threads.md#pausing-a-guest-thread-blocked-in-a-native-hle-wait)
 - every save slot shows NO DATA and `Play Time 0 mins`, right after "Save was successful" and with a save imported from elsewhere, though the files are there and a commit is logged. Reopening the save screen reads no save file (`DM_FS=1`). The terms of service come back at every boot, since the system data save is refused too. → [File system calls are service requests](../reference/threads.md#file-system-calls-are-service-requests)
+- `DM_HITCH_DUMP=<ms>[:<s>]` on a phone run logs nothing, however long the frame loop stalls. → [DM_HITCH_DUMP never fires on Android](../reference/threads.md#dm_hitch_dump-never-fires-on-android)
 
 ## Services and SDK calls
 

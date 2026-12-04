@@ -70,6 +70,12 @@ Guest threads, their synchronization and how the host schedules them. Each entry
   unbounded Apple audio-unit construction deadlock. The preemption regression
   gates a native helper, verifies that a same-core signaller returns while the
   peer joins it, then checks completion, the join result and nested host work.
+- **Movie and video decoder teardown joins (resolved):**
+  - **Symptom:** a stall when a game ends a movie or finalizes a video decoder; other guest threads on the same core stop until the join returns.
+  - **Cause:** `md_free` (`hle_movie.c`) and `cv_dec_fin` (`hle_codec_video.c`) joined their pump, worker and decode threads with a raw `pthread_join` on the guest thread, which keeps the guest core held while the helper only blocks. Before the fix, 20 minutes of Minecraft Dungeons play on a Thor (Turnip) had about 11 non-load stalls of 90 ms or more, 2 of them over 700 ms, many right after a `[movie] Stop`; after it, 12 minutes had 2 of about 105 ms and 1 of 9 movie stops was followed by one. The player saw no freeze in those 12 minutes, against full-game freezes before; the two 105 ms stalls left were not noticeable.
+  - **Fix:** the three joins use `dm_host_thread_join`.
+  - **Found on:** Minecraft Dungeons (`01006C100EC08000`, profile in pull request #1400).
+  - Other raw joins on guest threads still open: `hle_audio.c` (298, 450, 650) and `hle_audren_svc.c` (288).
 - **Scope:** these are cooperative thread-SVC handoffs, not a complete asynchronous guest scheduler. The optional `core_preempt` profile key (`DM_PREEMPT=0` / `1` overrides it) additionally checks already-runnable peers after every thread SVC; it defaults off. Historically that broader policy moved [Super Mario Bros. Wonder](../../dm/games/010015100B514000/README.md)'s first frame from 0.6 s to 2.9 s by waiting for busy decompression threads. Wake-triggered handoffs apply with either setting.
 
 ### Guest main-thread handoff polling during frame pacing
@@ -315,3 +321,10 @@ The yield back-off (`DM_YIELD_BACKOFF`) and the rewriter's spin waits (`patch_ns
 - **Note:** on Horizon too this order comes from the time a request takes, not from a guarantee; the 200 µs is a model of that, so a starter stopped by the host for longer than that at this exact point would lose the race as before. Only file system calls are service requests here so far; another HLE that stands for a blocking request would call the same function when a game shows it needs that. Waking (not starting) a thread gets the release but no wait, so a reading thread woken for every request does not pay 200 µs each time.
 - **Check:** `make -C dm/host/tests GAME=<id> preempt` (`service_request_start`): with no request the starter is held to the worker's end and the flag stays set, as the game saw it; with one or two, in both scheduling modes, the worker sees the flag and clears it. On the game: a save, reopening the screen, loading and saving again, twelve overwrites in a row, a restart.
 - **Found on:** [Digimon Story Cyber Sleuth: Complete Edition](../../dm/games/010014E00DB56000/README.md#saves) ([issue #769](https://github.com/seedds/nxnative/issues/769)).
+
+### DM_HITCH_DUMP never fires on Android
+
+- **Symptom:** `DM_HITCH_DUMP=<ms>[:<s>]` on a phone run logs nothing, however long the frame loop stalls.
+- **Cause:** `hitch_main` (`hle_thread.c`) stays idle while `dm_present_ns` is 0, and only the Metal `present_enqueue` (`nvn_mtl.m`) stored it. Android presents through `mtl_present` in `vka_worker.c`, which did not.
+- **Fix:** `mtl_present` stores the host monotonic time into `dm_present_ns` on every present (the same `CLOCK_MONOTONIC` as `now_ns()`).
+- **Found on:** every game on Android; seen on Minecraft Dungeons (`01006C100EC08000`, profile in pull request #1400).
