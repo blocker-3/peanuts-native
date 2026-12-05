@@ -35,6 +35,16 @@ static void test_bgm_row(void) {
     v = 30; memcpy(stack + 0x24, &v, 4);
     reg_frame(r); r[10] = 30; r[GATE_SP] = (uint64_t)(uintptr_t)stack - 16; g_gate(r, p);
     memcpy(&v, stack + 0x24, 4); assert(r[10] == 30 && v == 30);
+    // the tire surface colours' slice (main+0x7ddc70, gate number 0xa808524: [sp + 8], index w10): an extra track reads its bank track's slice, a track of the game's its own;
+    // the slots beside it (the entry index at [sp + 4], the track ID of the other table's read at [sp + 0xc]) stay as they are
+    p = 0xa808524 >> 8;
+    assert(p == (H_BGMROW | 8 << 4 | 10 << 14 | 1 << 19));
+    int32_t slots[4] = {0x11111111, 0, 124, 124}; memcpy(stack, slots, sizeof slots);
+    reg_frame(r); r[10] = 124; r[GATE_SP] = (uint64_t)(uintptr_t)stack - 16; g_gate(r, p);
+    memcpy(slots, stack, sizeof slots); assert(r[10] == 40 && slots[0] == 0x11111111 && slots[1] == 0 && slots[2] == 40 && slots[3] == 124);
+    v = 122; memcpy(stack + 8, &v, 4);
+    reg_frame(r); r[10] = 122; r[GATE_SP] = (uint64_t)(uintptr_t)stack - 16; g_gate(r, p);
+    memcpy(slots, stack, sizeof slots); assert(r[10] == 122 && slots[2] == 122 && slots[3] == 124);
 }
 
 // The cup select's trophy: an extra cup shows a cup of the game's pictures

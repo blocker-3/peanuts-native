@@ -563,6 +563,7 @@ OBS = {
     (0x552e04, 0x42928a23, 'd503201f', "madd x8, x9, x10, x8: track record address (position x pos, stride, base); an extra track's entry is the host's"),
     (0x552ef4, 0x2508a23, 'd503201f', "madd x8, x8, x9, x0: track record address (position x pos, stride, base); an extra track's entry is the host's"),
     (0x553018, 0x3ab24, 'd503201f', "ldr x26, [x0, #0x188]: the save's block of the trophy a Grand Prix won: an extra cup's is the host's, not the game's save"),
+    (0x7ddc70, 0xa808524, '6b0b015f', "cmp w10, w11: the tire surface colours' slice read (Common/Mush/Course.bin's PTSC, 123 tracks of 176 entries of 0x24 bytes, by track ID, main+0x7ddbe8): an extra track reads its sound bank track's slice (the game's default for an ID past the table is one entry, which main+0x7ddcbc reads as a slice, up to 6 KB past it)"),
     (0x83dc44, 0x5692aa23, 'd503201f', "madd x10, x9, x26, x10: track record address (position x pos, stride, base); an extra track's entry is the host's"),
     (0x83dc58, 0x5e92aa23, 'd503201f', "record address from mul x10, x9, x26: track record address (position x pos, stride, base); an extra track's entry is the host's"),
     (0x83dc6c, 0x5692aa23, 'd503201f', "madd x10, x9, x26, x10: track record address (position x pos, stride, base); an extra track's entry is the host's"),
