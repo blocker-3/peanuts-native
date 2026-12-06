@@ -506,7 +506,9 @@ static int md_aac(mdec_t *d, const uint8_t *p, int n, int slot) {
     d->out[slot].bytes = (size_t)v * 2;
     return v > 0;
 }
-static void md_aac_close(mdec_t *d) { maac_free(d->aac); d->aac = NULL; }
+static void md_reap(void (*fn)(void *), void *p);
+static void md_reap_aac(void *p) { maac_free(p); }
+static void md_aac_close(mdec_t *d) { md_reap(md_reap_aac, d->aac); d->aac = NULL; }   // PEANUTS: MediaCodec teardown on the reaper (md_reap)
 #endif
 // The H.264 decoder, made by Configure (when the stream's parameter sets come with it) or by the first packet; RGBA pictures in the native texture mode either way.
 // Absolum's movies bring csd-0 / csd-1 to Configure, and a decoder made there used to stay NV12: the frames' bytes went into the RGBA texture as they were
@@ -522,8 +524,38 @@ static int md_avc(mdec_t *d, const uint8_t *p, int n, int slot, int take_only) {
     if (got) d->cs_known = mavc_colour(d->avc, &d->cs709, &d->csfull);   // PEANUTS: for nv12-colorspace (md_colorspace): the SPS's colour space
     return got;
 }
-static void md_close(mdec_t *d) { if (d->vpx_on) { vpx_codec_destroy(&d->vpx); d->vpx_on = 0; } if (d->vb) { stb_vorbis_close(d->vb); d->vb = NULL; } if (d->aac) md_aac_close(d); if (d->avc) { mavc_free(d->avc); d->avc = NULL; } }
+// PEANUTS: the platform decoders are released on one serial reaper thread, not inside the job a Stop or a destructor waits for. On Horizon the SDK's Stop and
+// destructor return in well under a frame; Android's AMediaCodec_stop + AMediaCodec_delete took long enough there to freeze the game (Minecraft Dungeons: its HUD clips
+// end several times a minute, and the thread that stops them was held 100-800 ms each time, docs/reference/threads.md). Nothing refers to a decoder handed over here:
+// the next stream opens a new one (md_avc_open, md_aac)
+typedef struct md_reap_t { void (*fn)(void *); void *p; uint64_t t; struct md_reap_t *next; } md_reap_t;
+static pthread_mutex_t g_rpmu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_rpcv = PTHREAD_COND_INITIALIZER;
+static md_reap_t *g_rp_head, *g_rp_tail; static int g_rp_n; static pthread_once_t g_rp_once = PTHREAD_ONCE_INIT;
 void dm_host_helper_qos(plat_qos_t q);   // hle_thread.c
+static void *md_reaper(void *arg) {
+    (void)arg; plat_thread_set_name("dm movie reaper"); dm_host_helper_qos(PLAT_QOS_UTILITY);
+    pthread_mutex_lock(&g_rpmu);
+    for (;;) {
+        while (!g_rp_head) pthread_cond_wait(&g_rpcv, &g_rpmu);
+        md_reap_t *r = g_rp_head; g_rp_head = r->next; if (!g_rp_head) g_rp_tail = NULL; int left = --g_rp_n;
+        pthread_mutex_unlock(&g_rpmu);
+        uint64_t t0 = now_ns(); r->fn(r->p); uint64_t t1 = now_ns();
+        LOG("[movie] platform decoder released in %.1f ms on the reaper thread, %.1f ms after its close (%d more waiting)", (t1 - t0) / 1e6, (t1 - r->t) / 1e6, left);
+        free(r);
+        pthread_mutex_lock(&g_rpmu);
+    }
+    return NULL;
+}
+static void md_reaper_start(void) { pthread_t t; if (pthread_create(&t, NULL, md_reaper, NULL)) die("movie: cannot start the decoder reaper thread"); pthread_detach(t); }
+static void md_reap(void (*fn)(void *), void *p) {
+    if (!p) return;
+    md_reap_t *r = malloc(sizeof *r); if (!r) { fn(p); return; }
+    r->fn = fn; r->p = p; r->t = now_ns(); r->next = NULL;
+    pthread_once(&g_rp_once, md_reaper_start);
+    pthread_mutex_lock(&g_rpmu); if (g_rp_tail) g_rp_tail->next = r; else g_rp_head = r; g_rp_tail = r; g_rp_n++; pthread_cond_signal(&g_rpcv); pthread_mutex_unlock(&g_rpmu);
+}
+static void md_reap_avc(void *p) { mavc_free(p); }
+static void md_close(mdec_t *d) { if (d->vpx_on) { vpx_codec_destroy(&d->vpx); d->vpx_on = 0; } if (d->vb) { stb_vorbis_close(d->vb); d->vb = NULL; } if (d->aac) md_aac_close(d); if (d->avc) { md_reap(md_reap_avc, d->avc); d->avc = NULL; } }
 static void *md_worker(void *arg) {
     mdec_t *d = arg;
     plat_thread_set_name("dm movie decoder");
@@ -551,7 +583,9 @@ static void *md_worker(void *arg) {
 static void md_job(mdec_t *d, int job) {
     dm_host_mutex_lock(&d->wmu);
     d->job = job; pthread_cond_broadcast(&d->wcv);
+    dm_host_work++;   // PEANUTS: a guest caller (Stop, a destructor) releases its core while the helper works, as dm_host_thread_join (docs/reference/threads.md)
     while (d->job != MDJ_NONE) pthread_cond_wait(&d->wcv, &d->wmu);
+    dm_host_work--;
     pthread_mutex_unlock(&d->wmu);
 }
 // The SDK queues a video packet and returns: its codec thread decodes it and signals each result once the hardware has finished it. The host decoded inside the call that
@@ -719,8 +753,10 @@ static void md_free(void **self) {
     LOG("[movie] decoder %p destroyed: %lu packets in, %lu frames out; decoded %llu packets, average %.2f ms per packet, longest %.2f ms", (void *)self, d->ncall[7], d->ncall[8],
         (unsigned long long)d->dec_n, d->dec_n ? d->dec_ns / 1e6 / d->dec_n : 0.0, d->dec_max / 1e6);
     if (d->avc_ahead) LOG("[movie] decoder %p: %lu H.264 pictures handed out with no packet waiting", (void *)self, d->avc_ahead);   // PEANUTS(upstream-candidate)
+    uint64_t q0 = now_ns();   // PEANUTS: timed, for the stall a destructor caused (md_reap)
     dm_host_lock(&d->dmu); md_job(d, MDJ_QUIT); pthread_mutex_unlock(&d->dmu);
     dm_host_thread_join(d->wk, NULL);   // PEANUTS: the guest core is released while the helper finishes (docs/reference/threads.md)
+    uint64_t q1 = now_ns(); if (q1 - q0 > 5000000) LOG("[movie] decoder %p destructor waited %.1f ms for its decoder thread", (void *)self, (q1 - q0) / 1e6);
     for (int i = 0; i < MD_NIN; i++) free(d->in[i]);
     for (int k = 0; k < MD_NOUT; k++) free(d->out[k].frm);
     free(d->bgra); free(d->vhdr[0]); free(d->vhdr[1]); free(d->hold);
@@ -777,8 +813,12 @@ HLE_FORCE("_ZN5movie7Decoder5StartEv", "movie decoder start: all inputs empty, n
 }
 // clear the queues and slots; with close, the libvpx decoder is closed too (rebuilt at the next packet)
 static void md_reset(mdec_t *d, int close) {
+    uint64_t t0 = now_ns();   // PEANUTS: timed, for the stall a Stop caused (md_reap)
     dm_host_lock(&d->dmu);   // wait for the packet being decoded
+    uint64_t t1 = now_ns();
     if (close) md_job(d, MDJ_CLOSE);
+    uint64_t t2 = now_ns();
+    if (t2 - t0 > 5000000) LOG("[movie] decoder %p reset waited %.1f ms for the packet being decoded and %.1f ms for its close", (void *)d, (t1 - t0) / 1e6, (t2 - t1) / 1e6);
     if (d->avc) mavc_drop(d->avc);   // H.264 pictures waiting for their turn belong to the old position
     dm_host_mutex_lock(&d->mu);
     // Every input goes back to the free list, as with MediaCodec, but one the client holds may still be sent: Big Brain Academy: Brain vs. Brain's event thread acquires inputs while its
