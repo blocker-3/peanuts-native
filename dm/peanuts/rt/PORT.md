@@ -74,6 +74,20 @@ is replaced by the replay's (`dm/gfx/vk_android/vka_readback.inc`, `shim/shim_re
   slot (three presents later); colour targets are known from a companion's first request on; a
   rescaled image (`DM_RES_SCALE`) is refused; while the game does not present, requests fail after
   the timeout.
+  What a copy holds: the texture as of the present that took the request (recorded in that present's
+  command buffer, after every batch handed to the queue before its submission; so the frame being
+  presented, one frame either way), never an older completed copy: each request gets its own copy
+  and its own staging buffer. Measured on the phone with FINAL FANTASY VI's minimap (1024x1024, 80
+  texels a second): a copy's shift against the first copy equals the camera's move between requests
+  to within 1 texel, on Turnip (a cut at the texture's centre; a cut around the drawn box steps by
+  tiles, see the second entry linked below)
+  ([the entry](../../../docs/reference/rendering.md#a-readback-copy-is-the-texture-as-of-the-present-that-took-it)).
+  `generation` counts the replay's writes to the image (what the extension says: equal generations,
+  equal contents); it is not a frame number, and the result has no field for one.
+  Rows are the image's own, first row first, as the extension promises (top down in memory): the host
+  does not turn them. A Unity render texture is stored bottom-up (its projection is flipped so that
+  v = 0 is the picture's bottom), so a module that shows one the right way up flips the rows itself
+  (FINAL FANTASY VI's minimap, `0100AA001415E000`: checked on the phone against the game's own minimap).
 - `gpu_composite` is ignored: the CPU raster draws the page.
 - `aoc:` is the lowest index of `DM_AOC_DIR` (a folder, a `.nup` or a dump; a RomFS image is not
   read, and then nothing is served). `sysfont:` serves the firmware fonts the app imported
