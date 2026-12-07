@@ -761,20 +761,6 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Check:** `t_present_crop`: the window's crop wins, the layer crop is used without one, one larger than the texture is ignored, and a real `nvnQueuePresentTexture` queues the layer crop (that check fails with the old call). On an iPhone 15 Pro in handheld mode Link's Awakening's picture fills the screen's height.
 - **Found on:** [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md#rendering) (1.1.0, handheld mode on the iPhone).
 
-### A readback copy is the texture as of the present that took it
-
-- **Symptom:** a companion that mirrors a scrolling render target (FINAL FANTASY VI's minimap) saw, between consecutive copies, now and then a shift near 0 where the camera had moved a whole copy interval (12 to 17 texels), and the picture stepped back against the walking direction. It looked like the host handing back the previous picture.
-- **Cause:** not the host. `vka_rb_record` (`vka_readback.inc`) copies the image into the present's own command buffer, which is submitted after every batch handed to the queue before it, so a copy shows the texture as of the present that took the request, within a frame of it; each request has its own slot and staging buffer, and an older completed copy is never handed out again. Measured on the phone: the texture's shift between copies equals the camera's move between their requests to within 1 texel (about 50 copies in Narshe, 1200 earlier). The readings that looked like repeats were the module's own cut of the texture, see [A render target's drawn box is not its camera](#a-render-targets-drawn-box-is-not-its-camera), and a matcher fooled by Narshe's 16 texel tile period.
-- **Fix:** none in the host. What a copy holds and what `generation` means (a count of the replay's writes, not a frame number) are in [PORT.md](../../dm/peanuts/rt/PORT.md). The Peanuts runtime's image swap and the pan_zoom view were also checked (a trace of every drawn page frame: the picture drawn, its key and the view): each frame's picture and window belong together, so the page path needs no change.
-- **Found on:** [FINAL FANTASY VI](../../dm/games/0100AA001415E000/README.md#found-on-this-game) (Narshe, Duo, Turnip).
-
-### A render target's drawn box is not its camera
-
-- **Symptom:** a companion that cuts a square out of a game's scrolling render target, centred on the box the game drew into, and slides it between copies by the camera's move, steps back about 10 texels every third copy while walking (a town with a tile grid); the picture's own shift between copies is exactly 16 or 0 texels, never the 12 the camera moved.
-- **Cause:** the game draws whole tiles into the target, so the edges of the drawn box lie on the world's tile grid (FINAL FANTASY VI: the box's top edge walks over 16 rows while the camera moves a texel at a time), while the camera sits at the target's centre. A cut around the box's centre is therefore world-fixed to the nearest tile, not to the camera: the picture's real camera is the sampled camera rounded down to 16, and pairing it with the sampled camera leaves a sawtooth error of 0 to 16 texels. Correlating pictures cannot repair it where tiles repeat or the map is flat.
-- **Fix:** cut at the target's centre (`MapCut` of the FINAL FANTASY VI module). Measured with the same texture cut at the centre: shift = camera move within 1 texel; the rows the game left undrawn at one edge (up to 24) lie in the margin the page hides. The module is shared by Eden Duo and Peanuts, so the fix holds on both.
-- **Found on:** [FINAL FANTASY VI](../../dm/games/0100AA001415E000/README.md#found-on-this-game) (Narshe town, Duo, Turnip).
-
 ## Blend, depth and stencil
 
 ### Ten attachment records for eight colors and depth-stencil

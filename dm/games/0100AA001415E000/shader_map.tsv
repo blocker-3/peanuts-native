@@ -1,4 +1,4 @@
-# kind: evidence  0100AA001415E000 shaders (provisional profile) (Unity Shader / GLSLC in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
+# kind: evidence  FINAL FANTASY VI (Pixel Remaster) shaders: 3753 programs from 23 shader containers (3742 in the RomFS's Unity bundles and assets, 11 GLSLC outputs in main) (provisional profile) (Unity Shader / GLSLC in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
 # column 5 records where each key first appears; no PC shader pairing supplied
 package	index	stage	dm_ctl_sha16	source
 ps_data.bin	0	pixel	9d35249d16ea8cfe	/Data/Resources/unity default resources#GUI/Text Shader#var19.0

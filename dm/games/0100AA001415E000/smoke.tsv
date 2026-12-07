@@ -1,0 +1,9 @@
+# Fresh save through the title and the new game into the opening story scene, A every 2 s from 15 s (from the first phone run: the frame loop at 2.6 s, about 3,400 frames by 63 s).
+# A route of android_* rows only: the game has not been run on a Mac.
+android_save	new
+android_keys	15:A*60/2
+android_secs	65
+android_reach	3000@60
+android_window	40	20
+android_shots	40,60
+android_hang	20
