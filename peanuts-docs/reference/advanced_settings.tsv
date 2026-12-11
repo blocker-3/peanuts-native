@@ -123,7 +123,10 @@ DM_IMPORTS	developer	Diagnostics			text			both
 DM_IN_PROCESS	internal	Packing			text			both						Set by the packer for a tool it runs in process [PEANUTS]
 DM_KBD	developer	Game			text			both						
 DM_KEYS	developer	Input			text			both						
+DM_LAN	internal	Game			text			both						Prototype LAN test switch (profile option)
 DM_LANG	advanced	Game	Game language		toggle			game		Game settings > Game language				
+DM_LAN_IP	internal	Game			text			both						Prototype LAN test override
+DM_LAN_LOCKS	internal	Game			text			both						Set by the launcher: the Wi-Fi locks held (log only)
 DM_LAUNCH_PARAM	internal	Game			text			both						Set by the launcher (oe::ExecuteProgram)
 DM_LOADHASH	developer	Diagnostics			text			both						
 DM_LONGFRAME	developer	Diagnostics			text			both						

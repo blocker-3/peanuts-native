@@ -2,6 +2,7 @@
 #include "hle.h"
 #include "dm.h"
 #include "hle_coop.h"
+#include "hle_lan_api.h"   // PEANUTS: dm_lan_on
 #include "../peanuts/peanuts_local.h"   // PEANUTS: pn_local_ipv4_at, the devices' own addresses out of the co-op log lines
 #include <pthread.h>
 #include <stdatomic.h>
@@ -47,6 +48,9 @@ static uint64_t c_mods(void *u, char *what, size_t n) {
 static void node_make(void) {
     const char *e = getenv("DM_COOP");
     if (!e || !*e || !strcmp(e, "off") || !strcmp(e, "0")) return;
+    // PEANUTS: LAN play (DM_LAN, hle_lan_join.c) has its own UDP sockets and reads the host's address from DM_COOP=join:<IPv4> itself: the co-op module stays off, so the game's sockets, nifm,
+    // pctl, friends and errno answers are the LAN ones (a co-op node would change them all, and its virtual network only works inside an nn::ldn session, which this game never opens)
+    if (dm_lan_on()) { LOG("LAN play is on: DM_COOP's join address is read by LAN play, and the co-op module stays off"); return; }
     coop_hooks h; memset(&h, 0, sizeof h);
     h.log = c_log; h.sleep_ns = c_sleep; h.on_state = c_state; h.build = c_build; h.mods = c_mods;
     g_node = coop_env_node(&h);

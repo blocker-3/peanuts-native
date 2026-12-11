@@ -462,6 +462,7 @@ static void rec_start(void) {
     LOG("DM_REC: recording player 1's input to %s as DM_KEYS steps in presented frames", e);
 }
 
+void dm_lan_join_pad(uint64_t buttons);   // hle_lan_join.c
 static void fill(NpadState *s, uint32_t id, uint32_t style) {
     styles_now("[RED] the game reads a controller's state without having set its supported styles");   // PEANUTS: a no-op once they are set
     memset(s, 0, sizeof *s);
@@ -499,6 +500,7 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
     { void (*gate)(int, uint64_t *, int32_t *) = atomic_load_explicit(&dm_pad_gate, memory_order_acquire);
       if (gate) { int32_t g[4] = {s->lx, s->ly, s->rx, s->ry}; gate(id == NPAD_HANDHELD ? 8 : (int)id, &b, g); s->lx = g[0]; s->ly = g[1]; s->rx = g[2]; s->ry = g[3]; } }
     // PEANUTS end
+    if (!pl) dm_lan_join_pad(b);   // PEANUTS: LAN play (hle_lan_join.c): a join the launcher or the Online button queued is made here, on the game thread
     s->buttons = b;
     s->attributes = ATTR_CONNECTED | (id == NPAD_HANDHELD ? ATTR_WIRED | ATTR_LEFT_CONN | ATTR_LEFT_WIRED | ATTR_RIGHT_CONN | ATTR_RIGHT_WIRED : ATTR_LEFT_CONN | ATTR_RIGHT_CONN);
 }

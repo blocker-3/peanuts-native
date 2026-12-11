@@ -61,11 +61,25 @@ public final class PlayersTab extends LinearLayout {
         default List<String> players() { return new ArrayList<>(); }
     }
 
+    /**
+     * LAN play (a game with its own LAN join, Minecraft Dungeons; dev.nxnative.android.LanPlay): the tab then shows the LAN hosts heard, the game joined last and the field for
+     * an address, in this tab's rows, and not Local's room. null: no LAN play in this run
+     */
+    public interface Lan {
+        /** This device's address, then one "<name>\t<ip:port>" line per host heard (Native.lanInfo); null: LAN play is off for this run */
+        String info();
+        /** The game joined last, an IPv4 address; "" for none */
+        String last();
+        /** Joins "<ip>[:port]" (the panel closes, the host makes the call at its next controller read, the answer is a toast) */
+        void join(String address);
+    }
+
     /** The online players' heading (the card's own words would need Nextendo's classes here) */
     static final String PLAYING_WITH = "Playing with you";
 
     private final Consumer<View> style;
     private final Card card;
+    private final Lan lan;           // LAN play: its rows in place of Local's (null: none)
     private final IntFunction<int[]> keys;   // a controller's keys in the panel by device id (its own A and B over the game's, InGamePanel.keys), for the room code's dialog
     private final Runnable tick = this::tick;
     private RoomState room = RoomState.NONE;
@@ -81,16 +95,20 @@ public final class PlayersTab extends LinearLayout {
 
     /**
      * The tab into the panel's box; style: the panel's look over views added after the build (ModsPanel.style); keys: a controller's confirm and back keys by device id;
-     * card: the card above Local's part (null: none)
+     * card: the card above Local's part (null: none); lan: the run's LAN play (null: none)
      */
-    public static void fill(Context c, LinearLayout box, Consumer<View> style, IntFunction<int[]> keys, Card card) {
-        box.addView(new PlayersTab(c, style, keys, card), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    public static void fill(Context c, LinearLayout box, Consumer<View> style, IntFunction<int[]> keys, Card card) { fill(c, box, style, keys, card, null); }
+
+    /** The same with LAN play's rows in place of Local's ({@link Lan}; null: none) */
+    public static void fill(Context c, LinearLayout box, Consumer<View> style, IntFunction<int[]> keys, Card card, Lan lan) {
+        box.addView(new PlayersTab(c, style, keys, card, lan), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
-    private PlayersTab(Context c, Consumer<View> style, IntFunction<int[]> keys, Card card) {
+    private PlayersTab(Context c, Consumer<View> style, IntFunction<int[]> keys, Card card, Lan lan) {
         super(c);
         this.style = style;
         this.card = card;
+        this.lan = lan;
         this.keys = keys;
         setOrientation(VERTICAL);
         read();
@@ -139,6 +157,7 @@ public final class PlayersTab extends LinearLayout {
 
     private void show(RoomState r) {
         room = r;
+        if (lan != null && lan.info() != null) { showLan(); return; }   // LAN play on: this tab is the LAN hosts
         long now = SystemClock.elapsedRealtime();
         PlayersList.seen(r, now);
         List<PlayersList.Row> rows = PlayersList.rows(r);
@@ -233,6 +252,67 @@ public final class PlayersTab extends LinearLayout {
         return all.isEmpty() ? null : all.get(0);
     }
 
+    // ---- LAN play: the hosts heard on the Wi-Fi, the game joined last, an address typed. Same card, heading and rows as Local's nearby list, in LAN's words ----
+
+    private void showLan() {
+        String info = lan.info(), last = lan.last();
+        String key = info + "\n" + last + "\n" + codeLine + "\n" + codeBad;
+        if (key.equals(shownKey)) return;
+        shownKey = key;
+        View f = findFocus();
+        Object at = f != null ? f.getTag() : null;   // the controller's place, put back after the rebuild
+        removeAllViews();
+        Context c = getContext();
+        String[] lines = info.split("\n");
+        String own = lines.length > 0 ? lines[0].trim() : "";
+        add(card(c, own.isEmpty() ? LocalText.NO_WIFI_TITLE_SHORT : "Ready for LAN play", own.isEmpty() ? LocalStart.NO_WIFI : "Your address: " + own, own.isEmpty()));
+        List<String[]> hosts = new ArrayList<>();   // {name, ip:port}
+        boolean heard = false;
+        for (int i = 1; i < lines.length; i++) {
+            String[] h = lines[i].split("\t");
+            if (h.length != 2) continue;
+            hosts.add(h);
+            heard |= lanIp(h[1]).equals(last);
+        }
+        add(heading(c, LocalText.ROOMS_NEARBY, hosts.isEmpty() ? null : String.valueOf(hosts.size()), hosts.size() == 1 ? "room" : "rooms"));
+        if (hosts.isEmpty() && last.isEmpty()) add(entry(c, null, LocalText.NO_ROOMS, true, null));   // the list's place; the focus goes to what it can press
+        if (!last.isEmpty() && !heard) add(lanRow(c, "L", "Last joined \u00b7 " + last, last, "lan:last"));   // only while LAN play is on: this mode is the only one that shows it
+        for (String[] h : hosts) add(lanRow(c, initial(h[0]), h[0] + " \u00b7 " + lanIp(h[1]), h[1], "lan:" + h[1]));
+        LinearLayout code = entry(c, "#", LocalText.CODE_BUTTON, false, LocalText.CODE_SUB);
+        code.setFocusable(true);
+        code.setClickable(true);
+        code.setTag("code");
+        code.setOnClickListener(v -> askCode(c));
+        code.setContentDescription(LocalText.CODE_BUTTON + ". " + LocalText.CODE_SUB);
+        add(code);
+        if (codeLine != null) {
+            TextView l = text(c, codeLine, 13, codeBad ? Look.BAD : Look.TAN, false);
+            l.setPadding(0, Look.dp(c, 10), 0, 0);
+            add(l);
+        }
+        TextView n = text(c, LocalText.SAME_WIFI, 12, android.graphics.Color.LTGRAY, false);
+        n.setPadding(0, Look.dp(c, 12), 0, 0);
+        add(n);
+        if (f != null) {
+            View back = at != null ? findViewWithTag(at) : null;
+            if (back == null) back = first();
+            if (back != null) back.requestFocus();
+        }
+    }
+
+    /** A host as a pressable row; pressing it joins it */
+    private View lanRow(Context c, String initial, String title, String address, String tag) {
+        LinearLayout r = entry(c, initial, title, false, null);
+        r.setFocusable(true);   // the controller steps through the list
+        r.setClickable(true);
+        r.setTag(tag);
+        r.setContentDescription(title);
+        r.setOnClickListener(v -> lan.join(address));
+        return r;
+    }
+
+    private static String lanIp(String ipPort) { int i = ipPort.indexOf(':'); return i < 0 ? ipPort : ipPort.substring(0, i); }
+
     // ---- Before a room, in a run started without choosing (LocalGame): what to do in the game, the rooms nearby, a room code ----
 
     /** What the nearby list shows, for the rebuild check */
@@ -309,10 +389,18 @@ public final class PlayersTab extends LinearLayout {
      */
     private void askCode(Context c) {
         EditText in = new EditText(c);
-        in.setHint(LocalText.CODE_FIELD);
+        in.setHint(lan != null ? "192.168.1.20" : LocalText.CODE_FIELD);
         in.setSingleLine(true);
         in.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);   // a room code: no names or passwords offered over it
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        if (lan != null) {   // an IPv4 address: the number keyboard with a dot key, digits and the dot (and a colon for a port) only, this device's network and a dot to start from
+            in.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            in.setFilters(new android.text.InputFilter[] {(src, a, b, d, ds, de) -> src.subSequence(a, b).toString().replaceAll("[^0-9.]", "")});
+            String own = lan.info() == null ? "" : lan.info().split("\n")[0].trim();
+            int dot = own.lastIndexOf('.');
+            if (own.matches("\\d{1,3}(\\.\\d{1,3}){3}") && dot > 0) in.setText(own.substring(0, dot + 1));
+            in.setSelection(in.getText().length());
+        }
         in.setImeOptions(EditorInfo.IME_ACTION_GO);   // in landscape the keyboard's own full-screen field: a dialog squeezed above the keyboard hides its field
         FrameLayout pad = new FrameLayout(c);
         pad.setPadding(Look.dp(c, 20), Look.dp(c, 4), Look.dp(c, 20), 0);
@@ -350,6 +438,7 @@ public final class PlayersTab extends LinearLayout {
     }
 
     private void typed(String text) {
+        if (lan != null) { lan.join(text.trim()); return; }   // LAN play: the host takes the address (a wrong one is a toast)
         String error = RoomCode.joinError(text);
         RoomCode.Endpoint at = error == null ? RoomCode.join(text) : null;
         if (at != null) LocalGame.join(at);

@@ -855,9 +855,17 @@ COOP_TEST_SRC = $(addprefix $(COOP_DIR)/coop_,ldn.c vnet.c mpnet.c plat.c auth.c
 COOP_TEST_LIBS = $(if $(filter Darwin,$(shell uname -s)),-ldns_sd,)
 $(B)/t_net_eventfd: t_net_eventfd.c ../hle_net.c ../hle_coop.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_net_eventfd.c
+# PEANUTS: DM_LAN, UDP on the host's sockets: the translation tables (pure), then the socket hooks over loopback
+$(B)/t_net_lan_xlate: t_net_lan_xlate.c ../lan_sock.h ../lan_find.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_net_lan_xlate.c
+$(B)/t_net_lan: t_net_lan.c ../hle_net.c ../hle_lan.h ../hle_lan_api.h ../lan_sock.h ../hle_coop.h ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_net_lan.c
 $(B)/t_net_coop: t_net_coop.c ../hle_net.c ../hle_offline.c ../hle_coop.c ../hle_coop.h ../hle.h ../dm.h $(GAME_H) $(COOP_TEST_SRC) | $(B)
 	$(CLANG) -O1 -g -Wall -Wno-unused-function -DNX_COOP_VENDOR=1 -I.. $(GINC) -I$(COOP_DIR) -o $@ t_net_coop.c $(COOP_TEST_SRC) $(COOP_TEST_LIBS)
-.PHONY: net-eventfd net-coop
+.PHONY: net-eventfd net-coop net-lan
+net-lan: $(B)/t_net_lan_xlate $(B)/t_net_lan
+	$(B)/t_net_lan_xlate
+	$(B)/t_net_lan
 net-eventfd: $(B)/t_net_eventfd
 	$(B)/t_net_eventfd
 net-coop: $(B)/t_net_coop
@@ -893,6 +901,7 @@ pn-net-coop: $(B)/t_pn_net_coop
 
 # The default run covers the seam that needs no module; the module's own targets only where its directory exists
 run: net-eventfd
+run: net-lan
 ifneq ($(wildcard $(COOP_DIR)/coop.h),)
 run: net-coop
 run: coop-sec-hash   # PEANUTS: Peanuts Co-op's SecurityConfig hash (t_coop_sec_hash.c)

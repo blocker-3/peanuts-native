@@ -169,6 +169,18 @@ final class Native {
     /** Whether a player has a vibrator: the host sends that player's vibration only while it has one. */
     static native void rumbleRoute(int player, boolean on);
 
+    // PEANUTS begin: LAN play in the in-game panel (hle_lan_join.c). lanInfo: this device's address, then one "<name>	<address:port>" line per game heard; null when LAN play is off for this run
+    private static native byte[] lanInfoUtf8();
+    static String lanInfo() { byte[] b = lanInfoUtf8(); return b == null ? null : new String(b, java.nio.charset.StandardCharsets.UTF_8); }
+    /** Ask the game to join "<address>[:port]": 1 asked, 0 LAN play is off here, -1 not an address of this network */
+    static native int lanJoin(String address);
+    /** 0 nothing asked, 1 waiting for the game, 2 started, 3 the game was not ready */
+    static native int lanJoinState();
+    /** The game the Online button joined last ("<ip>", ":<port>" when not 7777), for LanNotice to keep; null when none */
+    static String lanLast() { byte[] b = lanLastUtf8(); return b == null ? null : new String(b, java.nio.charset.StandardCharsets.UTF_8); }
+    private static native byte[] lanLastUtf8();
+    // PEANUTS end
+
     /** Places the replay thread on the phone's fastest cores and the encoder and the game's threads off the small ones (nxlaunch.c); the number placed by this call, -1 when the phone reports no clocks */
     static native int pinThreads(boolean separateMain);   // PEANUTS
     /** The placement of pinThreads undone: those threads get every core again (nxlaunch.c) */   // PEANUTS: thread placement undone in top-app (0.1.8)

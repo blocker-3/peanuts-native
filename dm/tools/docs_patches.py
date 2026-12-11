@@ -95,6 +95,10 @@ HOST_BINDING = [
      'checked': 'main 76a489f3bd3642fa5e18bd83d32c98ba (Fold 7 observation, 2026-11-11)',
      'why': 'camera layout/offsets are specific to this exact game build',
      'blocked': 'future game builds require exact offset and original-word validation'}),
+    # PEANUTS: Minecraft Dungeons' LAN join (dm/host/hle_lan_join.c), behind the LAN play option
+    ('k_builds', '', '13f573e3017996e41e3018a128ea6944', {'what': 'Minecraft Dungeons LAN join: the controller and ClientTravel addresses in main 1.17.0.0', 'now': 'build', 'goal': 'game', 'purpose': 'runtime',
+     'why': 'GEngine, its viewport and game instance offsets and two functions of main are fixed addresses found by disassembly; a prototype behind the LAN play option',
+     'blocked': 'one build on hand; the functions could be found by fingerprint'}),
     ('fps_lock', 'Unity', '', {'what': "Unity's Application.targetFrameRate at a fixed address", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
      'why': 'an IL2CPP player registers the setter by its icall name, so the field can be found in any Unity game; whether to raise it stays the profile\'s'}),
     ('fps_lock', 'RE Engine', '', {'what': "RE Engine's frame limit at a fixed pointer", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
@@ -254,6 +258,8 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('01006C100EC08000', 'DM_LAN', {'class': 'choice', 'what': "LAN play: real UDP sockets on the Wi-Fi, a LAN join from the Players tab and the Online button, and the code words that go with it (hle_lan.h, hle_lan_join.c)",
+     'why': "a player's choice, off by default: it changes how the game runs (its sockets, its Online button), as the other players' switches that change a game's behaviour do"}),
     ('0100ACD0163D0000', 'DM_VK_ONE_LANE', {'class': 'choice', 'what': "the profile's subgroup_one_lane shaders run with one-invocation subgroups on any driver (vka_shader.c one_lane_env; by default only on Qualcomm's driver)",
      'why': "a player option since 2026-12-08, no longer recommended on Turnip: on Turnip 27.0.0-R2 with the default shuffle module the tile pass (752e5bf8b7496d94) and its helper (da62b52f4641ad83) run and the picture matches the option's (AYN Thor runs crow/cC; the earlier grey road squares were measured on an older Turnip build)"}),
     ('0100ACD0163D0000', 'DM_VK_TU_FLUSHALL', {'class': 'choice', 'what': "TU_DEBUG=flushall for Turnip: its caches flushed after every draw (GameActivity.settingsEnv; vka_dev.c logs it)",
@@ -287,6 +293,8 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('01006C100EC08000', "Minecraft Dungeons' Online button: StartOnlinePrivilegeCheck's thunk observed (LAN play)",
+     {'class': 'enhance', 'why': "LAN play, which the game does not have on a phone: the Online button joins a LAN host where the console asks the Xbox services; a feature of the player's choice (the option LAN play), not a repair"}),
     ('0100152000022000', 'extra cups: cup table, track maps, names, pictures, pass check, cup select page 2, track records',
      {'class': 'enhance', 'why': "a mod's content (extra cups and tracks), not a repair, although its purpose says runtime; it is to move to a mod library (P5)"}),
     ('010029B0118E8000', 'frame limiter spin: its branch back cut', {'class': 'enhance', 'why': "the engine's 30 fps spin cut so the host's pacing and its 60 fps frame time hold"}),

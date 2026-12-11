@@ -16,3 +16,21 @@ fps_modes	30,60
 
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	Minecraft Dungeons NVN shaders
+
+# LAN play prototype (docs/reference/services.md "LAN play on the host's own UDP sockets"). DM_LAN gives the game real UDP sockets and the phone's Wi-Fi address (hle_lan.h); the one code word
+# below stops the game registering its own WebRTC socket subsystem "DUNGEONS" (main+0x385ae24, the call of FOnlineSubsystemDungeons::Init to 0x385a100, which only builds that subsystem and
+# makes it the default), so Unreal's own IpNetDriver and the Switch BSD subsystem carry an Offline Game's listen socket. The cut is only on with the option: without
+# sockets a listen fails (the game's handling of that failure is not traced), so it must never run on its own. Prototype gate, cause known, design open.
+option	DM_LAN	LAN play	Play with others on the same Wi-Fi. Start an Offline Game to host. Others pick Online on the title menu, or the host in the quick menu's Players tab. Changes the game's Online button while on. New: it may still have rough edges.	restart
+option_patch	DM_LAN	13f573e3017996e41e3018a128ea6944	0x385ae24	b7fcff97	1f2003d5
+# The host's PreLogin (main+0x5e96a0) refuses a client whose ?level= differs from the host's own ("The host has changed level, please reconnect."); both come from the game instance's
+# optional at +0x168, which only the online join path (main+0xfea160) fills, so a LAN client's value is not the host's. Under DM_LAN the host skips the refusal: main+0x5e9b40
+# `cbz w23, 0x5e9c50` (the strings equal) becomes `b 0x5e9c50`. Joining device and host both take the patch (DM_LAN restarts the game with it).
+option_patch	DM_LAN	13f573e3017996e41e3018a128ea6944	0x5e9b40	97080034	44000014
+# The main menu's Online button calls StartOnlinePrivilegeCheck (thunk main+0x14d9360, function main+0x5e3240), which asks the Xbox services and ends in the sign-in dialog. With LAN play
+# on, the host's observation gate on the thunk (patches.py, OBS_MCD_ONLINE) joins a LAN host, and the function returns at once (`sub sp, sp, #0x50` becomes `ret`: nothing is saved yet,
+# the function returns nothing, and only the thunk calls it), so no check or dialog follows.
+option_patch	DM_LAN	13f573e3017996e41e3018a128ea6944	0x5e3240	ff4301d1	c0035fd6
+
+# Peanuts Local's Play together is not offered: the game imports nn::ldn for GetState only and has no local wireless mode; LAN play above is its own path (README, "LAN play prototype")
+local_play	0

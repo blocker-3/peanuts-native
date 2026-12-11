@@ -66,6 +66,8 @@ typedef struct {
     _Atomic int poison;              // failure state belongs to this backing, not to the process
     _Atomic uint64_t first_write_ns;
 } mount_t;
+static _Atomic int g_save_mounted;
+int dm_fs_save_mounted(void) { return atomic_load(&g_save_mounted); }   // PEANUTS: the game has mounted its save data (a transactional save mount): its saved world is in place, so a LAN join may travel (hle_lan_join.c)
 static mount_t g_mnt[MAX_MOUNT];   // commit non-empty = transactional save mount
 static int g_nmnt;
 // PEANUTS begin: detached image slots with per-slot lock, atomic refcount, generation, and closing state so ReadFile/GetFileSize/CloseFile never block on g_path_lock during save copies
@@ -458,6 +460,7 @@ static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, i
     char shown[sizeof g_mnt[0].dir]; strlcpy(shown, txn ? g_mnt[s].dir : dir, sizeof shown); int ov = g_mnt[s].overlay[0] != 0;   // read under the lock: an Unmount and a later mount may take the entry again
     pthread_mutex_unlock(&g_lock);
     if (txn_err) front_save_failed(txn_err);
+    if (txn && !txn_err) atomic_store(&g_save_mounted, 1);   // PEANUTS: the game has its save data (dm_fs_save_mounted)
     if (!ro && !txn) mkdir(dir, 0755);
     LOG("fs mount %s: → %s%s%s%s", name, shown, ro || txn_err ? " (read-only)" : txn ? " (transactional save: work directory, swapped in atomically on Commit)" : "", ov ? " (overlay first)" : "", reused ? " (an unmounted entry taken again)" : "");
     return RES_OK;
