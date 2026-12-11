@@ -52,6 +52,7 @@ final class ModsPanel {
         if (mods) names.add(MODS);
         if (dev.peanuts.amiibo.AmiiboTab.wanted(a, titleId)) names.add(dev.peanuts.amiibo.AmiiboTab.NAME);   // PEANUTS: the amiibo tab for a game that uses amiibo (#582)
         if (dev.peanuts.local.LocalStart.on() || dev.peanuts.Bridge.localRoomSafe().present || dev.peanuts.play.PlayMode.online().offered()) names.add(PLAYERS);   // Peanuts Local: who is in the room (dev.peanuts.ingame.PlayersTab); PEANUTS: from the start, not only once the game made its node
+        if (!names.contains(PLAYERS) && LanPlay.on()) names.add(PLAYERS);   // PEANUTS: LAN play (Minecraft Dungeons): the tab shows its hosts, though the game has no Peanuts Local (local_play 0)
         names.add("Controls");
         names.add("General");
         SidePanel.TAB_NAMES = names.toArray(new String[0]);
@@ -70,6 +71,7 @@ final class ModsPanel {
         String name = SidePanel.TAB_NAMES[Math.min(tab, SidePanel.TAB_NAMES.length - 1)];
         ModsTab.lastTab(a, name);
         if (dev.peanuts.amiibo.AmiiboTab.NAME.equals(name)) { ModsTab.left(); dev.peanuts.amiibo.AmiiboTab.fill(a, box, host(p, a)); return true; }   // PEANUTS: the amiibo tab (#582)
+        if (PLAYERS.equals(name) && LanPlay.on()) { ModsTab.left(); dev.peanuts.ingame.PlayersTab.fill(a, box, v -> style(a, v), device -> InGamePanel.keys(a, device), dev.peanuts.ingame.OnlineCard.CARD, new LanPlay(a, p::close)); return true; }   // PEANUTS: LAN play (Minecraft Dungeons): the tab shows its hosts
         if (PLAYERS.equals(name)) { ModsTab.left(); dev.peanuts.ingame.PlayersTab.fill(a, box, v -> style(a, v), device -> InGamePanel.keys(a, device), dev.peanuts.ingame.OnlineCard.CARD); return true; }
         if (!MODS.equals(name) && !CHEATS.equals(name)) { ModsTab.left(); return InGamePeanuts.build(a, box, name); }
         ModsTab.fill(a, box, new ModsTab.Host() {

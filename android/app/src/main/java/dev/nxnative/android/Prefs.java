@@ -572,6 +572,9 @@ final class Prefs {
     static void motionSens(Context c, String titleId, Integer v) {
         if (v == null) of(c).edit().remove(gameKey("motion_pct", titleId)).commit(); else of(c).edit().putInt(gameKey("motion_pct", titleId), MOTION_PCT[v]).commit();
     }
+    // PEANUTS: the host address last used for Join LAN game, per game ("" before the first)
+    static String lanJoin(Context c, String titleId) { return of(c).getString(gameKey("lan_join", titleId), ""); }
+    static void lanJoin(Context c, String titleId, String address) { of(c).edit().putString(gameKey("lan_join", titleId), address).commit(); }
     static boolean pauseOnReturn(Context c, String titleId) { return of(c).getBoolean(gameKey("pause_return", titleId), true); }
     static void pauseOnReturn(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("pause_return", titleId), on).commit(); }
     /** Game settings › Speedhack: Turn off hidden layers (experimental), for a game whose profile names such layers (game.tsv skip_layers): draws of those pixel shaders are

@@ -85,6 +85,8 @@ void nxhost_fps_hold60_set(int on);   // hle_fpslock.c: a steps framework held a
 #pragma weak nxhost_text_input_callback
 #pragma weak nxhost_user_select_callback
 #pragma weak nxhost_ctrl_callback
+#pragma weak nxhost_lan_notice_callback
+void nxhost_lan_notice_callback(void (*fn)(void *ctx, int code), void *ctx);   // hle_lan_join.c
 #pragma weak nxhost_ctrl_state
 #pragma weak nxhost_ctrl_button
 #pragma weak nxhost_exec_program_callback
@@ -337,6 +339,30 @@ static void ctrl_setup(JNIEnv *env) {
     g_cs_class = (*env)->NewGlobalRef(env, k); g_cs_changed = m;
     nxhost_ctrl_callback(ctrl_changed, NULL);
 }
+// ---- LAN play's messages (nxhost_lan_notice_callback, hle_lan_join.c): the game's Online button found no host, or several; LanNotice.say shows the toast. Same way as the controller applet
+// above: the game's thread calls, a thread of this shim attached for the call enters the VM, and the call returns at once ----
+static jclass g_ln_class; static jmethodID g_ln_say;
+static void *lan_notice_thread(void *p) {
+    JNIEnv *env = NULL; JavaVMAttachArgs a = {JNI_VERSION_1_6, "nxlan", NULL};
+    if ((*g_vm)->AttachCurrentThread(g_vm, &env, &a) != JNI_OK) { fprintf(stderr, "[RED] [nxlaunch] LAN notice: cannot attach to the VM\n"); return NULL; }
+    (*env)->CallStaticVoidMethod(env, g_ln_class, g_ln_say, (jint)(intptr_t)p);
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionDescribe(env); (*env)->ExceptionClear(env); fprintf(stderr, "[RED] [nxlaunch] LAN notice: LanNotice.say threw\n"); }
+    (*g_vm)->DetachCurrentThread(g_vm);
+    return NULL;
+}
+static void lan_notice(void *ctx, int code) {
+    (void)ctx; pthread_t t; int e = pthread_create(&t, NULL, lan_notice_thread, (void *)(intptr_t)code);
+    if (e) { fprintf(stderr, "[RED] [nxlaunch] LAN notice: cannot start its thread: %s\n", strerror(e)); return; }
+    pthread_join(t, NULL);
+}
+static void lan_notice_setup(JNIEnv *env) {
+    if (!nxhost_lan_notice_callback) return;
+    jclass k = (*env)->FindClass(env, "dev/nxnative/android/LanNotice");
+    jmethodID m = k ? (*env)->GetStaticMethodID(env, k, "say", "(I)V") : NULL;
+    if (!m || (!g_vm && (*env)->GetJavaVM(env, &g_vm) != JNI_OK)) { (*env)->ExceptionClear(env); fprintf(stderr, "[RED] [nxlaunch] LAN notice: no LanNotice.say\n"); return; }
+    g_ln_class = (*env)->NewGlobalRef(env, k); g_ln_say = m;
+    nxhost_lan_notice_callback(lan_notice, NULL);
+}
 JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_ctrlState(JNIEnv *env, jclass cls) {   // UTF-8: the game's texts may hold any character
     (void)cls; char buf[2048] = "closed\n";
     if (nxhost_ctrl_state) nxhost_ctrl_state(buf, sizeof buf);
@@ -417,6 +443,7 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_start(JNIEnv *env, jclas
     user_select_setup(env);
     ctrl_setup(env);
     exec_program_setup(env);
+    lan_notice_setup(env);
     pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, HOST_STACK);
     pthread_t t; int r = pthread_create(&t, &a, host_thread, NULL); pthread_attr_destroy(&a);
     if (r) { fprintf(stderr, "[nxlaunch] cannot start the host thread: %s\n", strerror(r)); return -3; }
@@ -766,6 +793,32 @@ JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_cheatStatusUtf8(JN
     jbyteArray a = jbytes(env, b); free(b); return a;
 }
 JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_cheatsReload(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_cheats_reload ? nxhost_cheats_reload() : -2; }
+// PEANUTS end
+// PEANUTS begin: LAN play from the in-game panel (dm/host/hle_lan_join.c): the address and the games heard (Native.lanInfo: null when LAN play is off for this run), a request to
+// join one (Native.lanJoin: 1 asked, 0 off here, -1 not an address of this network) and how it went (Native.lanJoinState: 0 none, 1 waiting, 2 started, 3 not ready)
+#pragma weak nxhost_lan_info
+size_t nxhost_lan_info(char *out, size_t cap);
+#pragma weak nxhost_lan_join
+int nxhost_lan_join(const char *addr);
+#pragma weak nxhost_lan_join_state
+int nxhost_lan_join_state(void);
+#pragma weak nxhost_lan_last
+size_t nxhost_lan_last(char *out, size_t cap);
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_lanInfoUtf8(JNIEnv *env, jclass cls) {
+    (void)cls; if (!nxhost_lan_info) return NULL;
+    char b[2048]; size_t n = nxhost_lan_info(b, sizeof b);
+    return n ? jbytes(env, b) : NULL;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_lanJoin(JNIEnv *env, jclass cls, jstring addr) {
+    (void)cls; if (!nxhost_lan_join) return 0;
+    char *a = jstr(env, addr); int r = nxhost_lan_join(a); free(a); return r;
+}
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_lanLastUtf8(JNIEnv *env, jclass cls) {   // the game the Online button joined last
+    (void)cls; if (!nxhost_lan_last) return NULL;
+    char b[64]; size_t n = nxhost_lan_last(b, sizeof b);
+    return n ? jbytes(env, b) : NULL;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_lanJoinState(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_lan_join_state ? nxhost_lan_join_state() : 0; }
 // PEANUTS end
 // Game resolution of a game that sizes its scenes by the graphics scale, live from the in-game panel (Native.graphicsModeSet): the host changes the scale and operation mode
 // and posts the console's notifications (300, 30 / 31), which the game answers by querying them again
