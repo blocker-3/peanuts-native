@@ -5,7 +5,7 @@ SQUARE ENIX CO., LTD. **Unity 2020.3.37f1** IL2CPP with FMOD, rendering with **N
 
 ## Status
 
-**Boots and plays on the system driver and on Turnip Duo v5.1; the tables are still the generated ones.** The game reaches the title screen, a new game and the opening story scenes at about 60 fps. Turnip 27.0.0-R2 draws noise on the Adreno 722 ([Tested on](#tested-on), [Open](#open)). The Android shader library translated 3,753 of 3,753 shaders (3,796 SPIR-V modules, valid for Vulkan 1.3). No controlled play and no session longer than 70 s have been done.
+**Boots and plays on the system driver and on Turnip Duo v5.1; the tables are still the generated ones.** The game reaches the title screen, a new game and the opening story scenes at about 60 fps. Turnip 27.0.0-R2 draws noise on the Adreno 722 ([Tested on](#tested-on), [Open](#open)). The Android shader library translated 3,753 of 3,753 shaders (3,796 SPIR-V modules, valid for Vulkan 1.3). On a Thor with Turnip 27.0.0-R2 a 20.8-minute played run (Narshe, the world map, several battles, saves) and a 2-minute load test ran at 60 fps with no crash, no device lost and no `VK_ERROR`; the memory rows held ([Tested on](#tested-on)). On the Duo, play is still untested: no session there was longer than 70 s.
 
 The profile is for version 458752, the update, which is a whole snapshot of the app: its RomFS has 2,535 files (1.29 GB). The dump folder has no control data, so the display version is `?`.
 
@@ -20,6 +20,13 @@ Retroid Pocket Duo (Adreno 722, Android 16), the game at v458752. Each session r
 | Turnip Duo v5.1 (Mesa 27.0.0-devel, driver ID 18, a different Mesa commit from 27.0.0-R2's) | about 70 s, about 3,900 frames | the opening story scenes, drawn right; median 59.9 fps, p95 frame time 18.65 ms, 69 long frames, the worst 348 ms at 5 s, during the load; seven catch-up stalls, no crash and no abort |
 
 So the noise goes with Turnip 27.0.0-R2 on the Adreno 722, not with this profile or the host.
+
+AYN Thor (Adreno 740), Turnip 27.0.0-R2, the pull request head's build. The system driver was not run on the Thor.
+
+| Run | Length | Result |
+|---|---|---|
+| Played | 20.8 minutes, 74,700 frames | Narshe, the world map, several battles and 57 save commits; 60 fps apart from loads; no crash, no device lost, no `VK_ERROR`; the only `[RED]` lines are the 13 `gfx: mtl_* not yet on Android` stubs at boot; 5 audio underruns. The first 100 s carried injected presses (`DM_KEYS`, menu open and close from an earlier smoke route); the rest is the player's own play. Alias region high-water mark +6.00 GB, still rising about 0.25 GB per 4 to 5 minutes; 1.76 GB mapped of the 3.21 GB pool, no map refused; resident set 2,335 MiB at the end (PSS not sampled). The basis for the memory rows is in [game.tsv](game.tsv) |
+| Load test | about 2 minutes | loaded the save from the played run, loaded it again, quick-saved and loaded the quick save, all fine; PSS peaked at 1.86 GiB (627 MB of it Graphics); alias high-water mark +5.25 GB; the same 13 boot `[RED]` stubs and nothing else |
 
 ## Builds
 
@@ -45,6 +52,7 @@ So the noise goes with Turnip 27.0.0-R2 on the Adreno 722, not with this profile
 ## Open
 
 - On Turnip 27.0.0-R2 on an Adreno 722 the whole picture is noise ([Tested on](#tested-on)). The system driver and Turnip Duo v5.1 draw it right on the same phone, and 27.0.0-R2 drew [FINAL FANTASY (Pixel Remaster)](../01000EA014150000/README.md#status) right on an Adreno 740. So the noise goes with that driver build on this GPU. Its cause is unknown, and no other game has been run on 27.0.0-R2 on an Adreno 722 to confirm it.
-- One session ran on each driver, 63 to 70 s; no longer session and no controlled play have been done.
+- On the Duo, one session ran on each driver, 63 to 70 s; no longer session and no controlled play have been done there. On the Thor the system driver has not been run.
 - The six frames that the game's threads held for 200 ms or more, in the 63-second session on the system driver ([Tested on](#tested-on)), have not been analysed.
-- The memory keys are FINAL FANTASY (Pixel Remaster)'s, and the alias region's high-water mark has not been measured on this game. The 63-second session did not fail on them, but FF1's crashes came after minutes of play.
+- At 60 fps on the Thor's 120 Hz panel about half the frames are on screen for 1 or 3 refreshes instead of 2 (27.1 % / 45.6 % / 27.0 % for 1 / 2 / 3 refreshes over the 21-minute run), with the host's desired present times on the grid. Scrolling in towns looks slightly jumpy. This is the general present-path issue in [Uneven 30 fps presentation in a 120 Hz display mode](../../../docs/reference/frame-rate.md#uneven-30-fps-presentation-in-a-120-hz-display-mode-android), not specific to this game.
+- Stack region use is not logged; the 640 MB `mem_stack` is FF1's and has not been checked on this game.

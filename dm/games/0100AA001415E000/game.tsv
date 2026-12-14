@@ -24,7 +24,10 @@ zip_store	.bundle:.dat:.json:.png
 # ---- Memory ----
 # Carried over from FINAL FANTASY (Pixel Remaster) (01000EA014150000), which ships the same sdk and subsdk0 builds: there the generated
 # defaults (4.375 GB alias, 256 MB stack, the values the survey gave here too) crashed on area loads and then ran out of stack region.
-# Not yet measured on this game (README.md, Open). mem_reserve = 0x10000000 + mem_alias + mem_stack + 0x8000000.
+# Measured here (AYN Thor, Turnip 27.0.0-R2): a 20.8-minute played run reached +6.00 GB in the alias region and was still rising about 0.25 GB per 4 to 5 minutes;
+# the pages mapped there peaked at 1.76 GB of the 3.21 GB app_pool; the process's resident set peaked at 2,335 MiB, and PSS was 1.86 GiB in a 2-minute load test.
+# The 16 GB alias region (address space only on Android) is 2.7 times the mark and the pool is 1.8 times the mapped peak, so the rows stay. Stack region use is not logged: the 640 MB is FF1's.
+# mem_reserve = 0x10000000 + mem_alias + mem_stack + 0x8000000.
 mem_reserve	0x440000000
 mem_alias	0x400000000
 mem_stack	0x28000000
