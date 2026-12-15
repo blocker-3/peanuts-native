@@ -26,7 +26,7 @@
 #include <string.h>
 
 enum { VKTB_NONE, VKTB_PLACE, VKTB_CPU, VKTB_GPU };   // an empty texel buffer; a view of guest memory; a view of the CPU's copy; a view of a copy the GPU makes
-#define VKTB_COPY_MAX (1u << 20)                      // the largest buffer read through a copy
+#define VKTB_COPY_MAX (1u << 20)                      // the largest buffer read through a copy where it could be viewed in place
 
 // One GPU write as the tracker keeps it (vka_tex.c gw_t): [lo, hi), its submission's fence (0: the submission being recorded), tb: a storage texel buffer's stores.
 // 1 = it is such a write, overlaps [a, b) and is not done (done: the newest completed fence)
@@ -42,7 +42,10 @@ static inline int vka_tbuf_path(int storage, uint64_t bytes, int placed, int ali
     int viewable = placed && aligned, copyable = !storage && bytes && bytes <= VKTB_COPY_MAX;
     if (copyable && gw) return viewable ? VKTB_PLACE : placed && !in_pass ? VKTB_GPU : VKTB_CPU;
     if (copyable && (!viewable || copy_sw)) return VKTB_CPU;
-    return viewable ? VKTB_PLACE : VKTB_NONE;
+    if (viewable) return VKTB_PLACE;
+    // PEANUTS: a read-only buffer over 1 MiB that cannot be viewed (it spans two neighbouring pools placed apart, or is outside placed memory) is read through the CPU's
+    // copy as well, kept once per submission (vka_draw.c g_tbc), instead of as an empty texel buffer: models drawn from a 2 MiB buffer texture over two pools were invisible (#2730)
+    return !storage && bytes ? VKTB_CPU : VKTB_NONE;
 }
 
 // ---- A buffer texture read through an image binding (vka_draw.c tbuf_img_gpu): this fork's row image of the CPU's bytes, or upstream's copy the GPU makes
@@ -74,9 +77,9 @@ static inline int vktb_memo_bind_gpu(const vktb_memo *m, int tid, uint8_t dim) {
 // submission's fence. sub: a count of the submissions recorded (vka_draw_sub_begin), not vka_fence_last() + 1, which stays the same over the submissions whose fences
 // the worker reserved ahead (Hogwarts Legacy: three a frame; a copy of the first was bound in the next two from memory handed out again: plants and ground black for single frames)
 static inline int vka_tbuf_copy_live(uint64_t made_sub, uint64_t cur_sub) { return made_sub == cur_sub; }
-// Static texel buffers (DM_VK_TBUF_STATIC, default 0; vka_draw.c tbuf_static): a read-only texel buffer the CPU no longer writes is viewed in place instead of copied
+// Static texel buffers (DM_VK_TBUF_STATIC, default 1, 0 the old copies; vka_draw.c tbuf_static): a read-only texel buffer the CPU no longer writes is viewed in place instead of copied
 // for every submission. The copy (DM_VK_TBUF_COPY) is there for buffers the game refills for its next frame while the GPU still reads this one (Octopath Traveler 0's
-// boost particles); Hogwarts Legacy binds over 1,600 static skinning buffers a frame, whose copies cost 4-5 ms of replay CPU (the profile key tbuf_copy off).
+// boost particles); Hogwarts Legacy binds over 1,600 static skinning buffers a frame, whose copies cost 4-5 ms of replay CPU (a profile can still force in-place views with tbuf_copy off).
 // Each copied range is watched with the dirty tracker (nvn_dirty.c: its pages write-protected, a CPU write stamps them): a range with no CPU write over VKTS_QUIET
 // submissions in a row is static and viewed in place; a CPU write seen after that sends it back to copies for good (the worst case is that one write racing one frame
 // the GPU reads); a range written VKTS_WRITES times while watched is refilled, copied for good and no longer protected (no page faults for the game's refills)

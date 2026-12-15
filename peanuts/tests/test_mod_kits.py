@@ -1,4 +1,4 @@
-"""Mod kits (peanuts/docs/BUILD-KITS.md, "Mod kits"): the versioned conversion of a whole mod. kits.py mods (the same recipe makes the same bytes, a kit holds no code, a
+"""Mod kits (peanuts-docs/development/BUILD-KITS.md, "Mod kits"): the versioned conversion of a whole mod. kits.py mods (the same recipe makes the same bytes, a kit holds no code, a
 published version never changes), ModKits on the JVM (the list, a kit's bytes, levels, the key), PortInstall on the JVM (an installed mod changed to another
 version and back, stopped at every step). Skipped parts need a JDK."""
 import importlib.util
@@ -34,7 +34,7 @@ public class Context {
     public InputStream open(String path) throws IOException { return new FileInputStream(new File(assets, path)); }
 }''',
     'dev/nxnative/android/BuildConfig.java': '''package dev.nxnative.android;
-public final class BuildConfig { public static final String NX_KITS = "bundled", VERSION_NAME = "0.1.11", NX_KITS_KEY = "key", NX_PROFILES = ""; public static final boolean NX_MOD_KITS = true; }''',
+public final class BuildConfig { public static final String NX_KITS = "bundled", VERSION_NAME = "0.1.11", NX_KITS_KEY = "key", NX_PROFILES = "", NX_DMSH_VK_CHAIN = ""; public static final boolean NX_MOD_KITS = true; }''',
 }
 
 
@@ -124,7 +124,7 @@ class Tools(unittest.TestCase):
         for data in a.values():
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 self.assertEqual(len(z.namelist()), 2)
-                self.assertTrue(all(n == 'kit.tsv' or re.fullmatch(r'dm/games/[0-9A-F]{16}/mod_ports/[a-z0-9-]+\.tsv', n) for n in z.namelist()), z.namelist())
+                self.assertTrue(all(n == 'kit.tsv' or re.fullmatch(re.escape(kits.KIT_GAMES) + r'[0-9A-F]{16}/mod_ports/[a-z0-9-]+\.tsv', n) for n in z.namelist()), z.namelist())
                 self.assertEqual({i.compress_type for i in z.infolist()}, {zipfile.ZIP_STORED}, 'stored: no computer\'s own compression in the bytes')
         with tempfile.TemporaryDirectory() as t:
             d = self.tree(t)

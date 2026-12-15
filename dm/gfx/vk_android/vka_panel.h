@@ -28,10 +28,20 @@ typedef struct {
 
 static inline uint64_t vkpn_absdiff(uint64_t a, uint64_t b) { return a > b ? a - b : b - a; }
 static inline void vkpanel_reset(vkpanel *p, uint64_t t) { p->period = 0; p->last = p->t0 = t; p->n = p->blocks = p->bad = 0; }
-// The driver's refresh period. One within 1 % of the last is the same panel mode (the driver's own figure wanders by 0.01-0.02 Hz); another starts over
+// PEANUTS: two readings of the driver's refresh period (vkGetRefreshCycleDurationGOOGLE) that belong to the same panel mode: within 3 % of the earlier one. On an AYN
+// Thor at 120 Hz the driver's figure alternates between the mode's nominal 8.333 ms (120.00 Hz) and the panel's measured refresh, 1.35 % off on one unit (118.40 Hz) and
+// 1.66-1.76 % on another (117.92-118.02 Hz); other panels measured here run 1.0-1.5 % from a nominal 120 Hz (118.52, 118.76, 121.80 Hz). The nearest distinct modes are
+// 4 % or more apart (48 / 50 Hz; 60, 90, 120, 144 Hz). With the old 1 % each alternation was a mode change: a "display refresh" line, frame generation's chain of desired
+// present times started again from now (vka_present.c refresh_poll) and the measured grid dropped for at least 32 refreshes (vkpanel_seed), every few seconds
+static inline int vkpanel_same_mode(uint64_t was_ns, uint64_t now_ns) { return was_ns && vkpn_absdiff(was_ns, now_ns) * 100 < was_ns * 3; }
+// The driver's refresh period. One of the same panel mode as the last (vkpanel_same_mode; the driver's own figure also wanders by 0.01-0.02 Hz) keeps the estimate;
+// another starts over
 static inline void vkpanel_seed(vkpanel *p, uint64_t refresh_ns) {
     if (refresh_ns < VKPN_MIN_NS || refresh_ns > VKPN_MAX_NS) { if (p->seed) { p->seed = 0; vkpanel_reset(p, 0); } return; }
-    if (p->seed && vkpn_absdiff(p->seed, refresh_ns) * 100 < p->seed) return;
+    // PEANUTS: same mode and no estimate yet: take the newer reading as the seed (its grid until measured). A first reading of the nominal 8.333 ms on a panel that
+    // runs 117.95 Hz is 1.7 % off: kept, a frame held four refreshes (30 fps at 120 Hz) lands 0.58 ms off a seed grid that allows ref/16 (0.52 ms), every reading was
+    // off the grid and the estimate never formed; the measured reading of the alternation is its rescue. With an estimate the estimate is kept
+    if (vkpanel_same_mode(p->seed, refresh_ns)) { if (!p->period) p->seed = refresh_ns; return; }
     p->seed = refresh_ns; vkpanel_reset(p, 0);
 }
 // One actual present time, in the order the display reports them. Intervals between presents are whole numbers of refreshes (a game frame held for two, a refresh
@@ -81,6 +91,15 @@ static inline uint64_t vkpanel_near(uint64_t anchor, uint64_t r, uint64_t t) {
 static inline uint64_t vkpanel_up(uint64_t anchor, uint64_t r, uint64_t t) {
     if (t >= anchor) return anchor + (t - anchor + r - 1) / r * r;
     return anchor - (anchor - t) / r * r;
+}
+// The frame rate period to vote for a game held at an fps cap of lim (period: what the game asks, at least 1 / lim), on a panel refreshing every refresh_ns (0: not known).
+// A cap that is not a whole number of refreshes (45 on a 240 Hz base, modes 240/n) gets no mode of its own: voting it, SurfaceFlinger ran the window at 60 Hz and frames
+// alternated 16/16/33 ms. While the game runs at the cap, 120 Hz is voted instead: frames alternate 25/25/16.7 ms. A cap the panel can show (40, 48, 60, 30 at 240 Hz) is
+// voted as it is, and so is any period while the game runs slower than the cap. The check settles once the mode changes (45 is not a whole number of 120 Hz refreshes either)
+static inline double vkpanel_cap_vote(double period, int lim, uint64_t refresh_ns) {
+    if (lim <= 0 || !refresh_ns || period * lim >= 1.05) return period;
+    double r = 1e9 / lim / (double)refresh_ns, d = r - (double)(int64_t)(r + 0.5);   // the cap's period in refreshes, and how far from a whole number
+    return d > 0.02 || d < -0.02 ? 1.0 / 120 : period;
 }
 // The refreshes a frame period holds an image for: the whole number within 0.15 refresh of it (the rule frame generation's hold has, vka_framegen.c), 0 when it is
 // none (45 fps on a 60 Hz panel, a period under one refresh): such a frame is presented as before
