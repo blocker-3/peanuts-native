@@ -469,10 +469,10 @@ public final class BuildsPage {
     private static void waits(Activity a, LinearLayout c, BuildQueue.Item next) {
         String w = BuildPipeline.waitReason();
         LinearLayout card = card(a);
-        card.addView(PUi.text(a, BuildQueue.WAIT_HEAT.equals(w) ? "Waiting: the phone is hot" : BuildQueue.WAIT_BATTERY.equals(w) ? "Waiting: the battery is low"
+        card.addView(PUi.text(a, BuildQueue.WAIT_HEAT.equals(w) ? "Waiting: your phone is too hot" : BuildQueue.WAIT_BATTERY.equals(w) ? "Waiting: the battery is low"
                 : BuildQueue.WAIT_GAME.equals(w) ? "Waiting: a game is running" : BuildQueue.WAIT_CHARGER.equals(w) ? "Waiting for the charger"
                 : BuildQueue.WAIT_NIGHT.equals(w) ? "Waiting until " + BuildQueue.NIGHT_FROM + ":00" : "Waiting", 16, R.color.bn_text, 700));
-        PUi.add(card, PUi.small(a, BuildQueue.waitText(w)), 4);
+        PUi.add(card, PUi.small(a, BuildQueue.WAIT_HEAT.equals(w) ? "The next build will start when it cools down." : BuildQueue.waitText(w)), 4);   // the heading already says it is too hot
         PUi.add(card, PUi.small(a, next.name() + " builds next."), 4);
         View first;
         if (BuildQueue.WAIT_HEAT.equals(w)) {
@@ -848,7 +848,7 @@ public final class BuildsPage {
         BuildSteps.Now n = BuildSteps.now(a);
         int waiting = BuildPipeline.queue(a).waiting().size();
         String text = n != null ? n.name + " builds now" + (waiting == 0 ? "." : waiting == 1 ? ", and 1 game waits." : ", and " + waiting + " games wait.")
-                : waiting > 0 ? waiting + (waiting == 1 ? " game waits." : " games wait.") : "No builds in progress. Open History to view completed and interrupted builds.";
+                : waiting > 0 ? waiting + (waiting == 1 ? " game waits." : " games wait.") : "No builds in progress. History shows completed and interrupted builds.";
         show(a, start("page", "build", "Builds", text, null), keys(new String[] {"B", "Home"}, new String[] {"L", ""}, new String[] {"R", "Tabs"}));
     }
 

@@ -54,7 +54,7 @@ That is thermal throttling. A hot phone lowers its processor's clocks to cool do
 
 For some games the app holds a rate above 30 at 30 while the phone is hot. The quick menu then says "Held at 30 fps while the phone is hot; the chosen rate comes back 30 s after it has cooled.", and the second screen's stats page reads "30 FPS (hot)". It goes back by itself.
 
-A build also pauses for heat: see [Builds](builds.md#paused-the-phone-is-too-hot).
+A build also pauses for heat: see [Builds](builds.md#paused-because-your-phone-is-too-hot).
 
 ## The battery drains fast
 

@@ -2024,7 +2024,7 @@ public final class Library {
         }
         wrap.group(g);
         android.widget.Switch apart = new android.widget.Switch(a);
-        apart.setText("Group games by build status: Ready, Build needed, and Not supported yet");
+        apart.setText("Group games by build status");
         apart.setChecked(PeanutsPrefs.librarySortGrouped(a));
         apart.setMinHeight(PUi.dp(a, 48));
         wrap.group(apart);
@@ -3375,7 +3375,7 @@ public final class Library {
         if (qi != null && qi.waiting()) {   // waits in the build queue (issue #348): its place, and A removes it
             k.kind = BottomScreen.Card.K_BUILD; k.queued = true;
             k.state = queuedWords(qi);
-            k.found = "It builds when the games before it are done.";
+            k.found = "This game will build when it reaches the front of the queue.";
             k.primary = tap; k.primaryLabel = "Open Builds";   // A: the cover's tap
             k.second = () -> removeAsk(qi); k.secondLabel = "Remove from queue";   // Y: as Stop is a building cover's Y
             BottomScreen.focus(k, null);

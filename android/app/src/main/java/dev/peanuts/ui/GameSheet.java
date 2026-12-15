@@ -537,7 +537,7 @@ public final class GameSheet {
         LinearLayout c = card();
         c.addView(PUi.text(a, queuedWords(queued), 16, R.color.bn_text, 700));
         String before = before(queued);
-        PUi.add(c, PUi.small(a, (before == null ? "It builds when the games before it are done." : "It builds after " + before + ".")
+        PUi.add(c, PUi.small(a, (before == null ? "This game will build when it reaches the front of the queue." : "It builds after " + before + ".")
                 + " The files chosen here go into its build."), 4);
         String w = BuildPipeline.waitReason();
         if (w != null) PUi.add(c, PUi.small(a, BuildQueue.waitText(w)), 4);
@@ -552,7 +552,7 @@ public final class GameSheet {
         buttons.addView(PUi.button(a, "Open Builds", PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, titleId))), ol);
         PUi.add(c, buttons, 12);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("queue", "hourglass", queuedWords(queued), (before == null ? "It builds when the games before it are done." : "It builds after " + before + ".")
+        explain(c, () -> show(start("queue", "hourglass", queuedWords(queued), (before == null ? "This game will build when it reaches the front of the queue." : "It builds after " + before + ".")
                 + " Remove from queue takes it out; its files do not change.", null), keys(new String[] {"A", "Remove from queue"}, new String[] {"B", "Back"})));
     }
 

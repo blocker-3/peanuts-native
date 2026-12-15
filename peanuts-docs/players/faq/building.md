@@ -109,7 +109,7 @@ Before each game the queue waits, and goes on by itself:
 - with **Only while charging** on, until the phone charges;
 - with **Overnight** on, until 23:00.
 
-The Builds page and the notification say what it waits for, for example "Waiting: the phone is hot".
+The Builds page and the notification say what it waits for, for example "Waiting: your phone is too hot".
 
 **Only while charging** and **Overnight** are in Settings › Library, under **Builds**, both off by default. They hold only new
 builds: a build that runs goes on when the phone is unplugged, or at 7:00. **Overnight** starts new builds from 23:00 to 7:00;
