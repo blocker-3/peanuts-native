@@ -611,7 +611,7 @@ public final class BuildService extends Service {
      * PEANUTS: the run-time shaders the capture start did not reach too (notCaptured)
      */
     private String shadersLeftOut(BuildRequest r, File dump) {
-        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d of the shaders that are made while the game runs could not be made during the build, so some effects may not show.", notCaptured) : "");
+        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d runtime shaders were not captured during the build. Some effects may not appear.", notCaptured) : "");
     }
 
     private String shadersNotMade(BuildRequest r, File dump) {

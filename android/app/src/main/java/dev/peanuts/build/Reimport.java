@@ -119,7 +119,7 @@ public final class Reimport {
                 + "Deleted: the .nup that is there now (" + size(p.oldBytes) + ", " + p.nup.getPath() + "). It is replaced only when the new one is complete: if the "
                 + "import fails or is stopped, the game stays as it is.\n\n"
                 + "Kept: your saves, mods and settings, and the built game until the new build replaces it.\n\n"
-                + (p.leaves.isEmpty() ? "" : "Not included, as you chose on the game page: " + String.join(", ", p.leaves) + ".\n\n")
+                + (p.leaves.isEmpty() ? "" : "Excluded from this import: " + String.join(", ", p.leaves) + ".\n\n")
                 + "Found: " + found(p) + ". These files must stay in their folders until the import is done.";
     }
 

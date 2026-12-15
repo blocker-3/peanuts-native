@@ -1276,7 +1276,7 @@ public final class Library {
     private void buildAllAnswer(List<LibraryScanner.Title> need, List<LibraryScanner.Title> stale, List<String> asks) {
         String left = asks.isEmpty() ? "" : "\n\n" + names(asks) + " can't be built here. Open " + (asks.size() == 1 ? "the" : "each") + " game page to see why.";
         if (need.isEmpty() && stale.isEmpty()) {
-            new Sheet(a).setTitle("Build all").setMessage("Every game is built and up to date with this app version." + left).setPositiveButton("OK", null)
+            new Sheet(a).setTitle("Build all").setMessage(asks.isEmpty() ? "Every game is built and up to date with this app version." : left.trim()).setPositiveButton("OK", null)
                     .setOnDismissListener(d -> buildAllRun = null).show();
             return;
         }
@@ -1288,7 +1288,7 @@ public final class Library {
         if (!n.isEmpty()) m.append(n.size() == 1 ? names(n) + " needs a build." : names(n) + " need a build.");
         if (!s.isEmpty()) m.append(m.length() > 0 ? " " : "").append(names(s)).append(s.size() == 1 ? " was built with an older version of the app and needs a partial rebuild."
                 : " were built with an older version of the app and need a partial rebuild.");
-        m.append(total == 1 ? "" : " They build one after the other.").append(" Builds will pause between games if your phone is too hot, the battery is low, or you're currently playing a game.").append(left);
+        m.append(total == 1 ? "" : " Games will be built one at a time.").append(" Builds will pause between games if your phone is too hot, the battery is low, or you're currently playing a game.").append(left);
         new Sheet(a).setTitle(total == 1 ? "Build 1 game?" : "Build " + total + " games?").setMessage(m)
                 .setPositiveButton("Build all", (d, w) -> {
                     List<LibraryScanner.Title> all = new ArrayList<>(need);
@@ -3224,7 +3224,7 @@ public final class Library {
         String name = dev.peanuts.build.Kits.fileName(a, titleId);
         if (name == null) { KitImportUi.pick(a, taken); return; }
         new Sheet(a).setTitle("Use a kit file")
-                .setMessage("Download " + name + " on another device, copy it to this one, then pick it here. The file is in the release called kits on Peanuts Native's GitHub page.")
+                .setMessage("You can find " + name + " in the kits release on Peanuts Native's GitHub page. Download it on another device, then transfer it here and tap Pick the file.")
                 .setPositiveButton("Pick the file", (d, w) -> KitImportUi.pick(a, taken))
                 .setNeutralButton("Open that page", (d, w) -> {
                     try { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(KITS_PAGE))); }
@@ -3583,8 +3583,8 @@ public final class Library {
                     else if (nup && GameSheet.dlcFound(t))
                         left = PUi.button(a, "Import again with DLC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t.titleId), null)));
                     else left = PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> openSheet.run()));
-                    right = PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "This builds " + name + " without the shaders that come with its DLC. "
-                            + "The base game runs, but what the DLC adds is drawn without them. Import again with DLC adds them later. "
+                    right = PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "The build for " + name + " will exclude shaders from DLC that was not imported. "
+                            + "The base game will run, but some DLC graphics may be missing or may display incorrectly. "
                             + "Your game files and saves do not change.", "Try anyway", () -> tryAnyway(t)));
                     break;
                 }

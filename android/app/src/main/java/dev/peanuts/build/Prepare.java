@@ -162,7 +162,7 @@ final class Prepare {
             if (!consent && !had) {
                 String detail = Upstream.str(Upstream.get(r, "detail"));
                 throw new BuildListener.Failure(UNTESTED + "\n" + error + (detail.isEmpty() ? "" : "\n" + detail)
-                        + "\nBuild anyway may make a game that does not start or that crashes. The first build also checks every shader.",
+                        + "\nIf you tap Build anyway, the game may fail to start or crash. The first build also scans every shader.",
                         BuildListener.WRONG_VERSION);
             }
             log("prepare: untested version (" + error + "), building anyway (the player chose Build anyway)");

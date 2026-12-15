@@ -107,8 +107,8 @@ class Wiring(unittest.TestCase):
         g = self.read(MAIN / 'dev/peanuts/ui/GameSheet.java')
         self.assertIn('|| !directChoiceOk() || nupForPrograms() != null) return false;', g, 'the page never says direct for such a game')
         self.assertIn('"Needs a .nup for all the games in this file first, " + forAll', g, 'the Build tile says why and how big')
-        self.assertIn('" This file also contains other games, so a .nup is needed. Rebuild makes one from your files first ("', g)
-        self.assertIn('removes the direct folder once the build is ready.', g)
+        self.assertIn('"This file contains multiple games. To make all of them playable, the app first imports your original game files into a single .nup ("', g)
+        self.assertIn('The direct folder is removed once the build is ready.', g)
         self.assertNotIn('and removes the direct folder.")', g)
 
 

@@ -101,8 +101,8 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     static final String DAMAGED = ": the game file is damaged: ";
 
     /** The warning Try anyway shows before it relaxes a check: what may go wrong, plainly */
-    static final String ANYWAY_WARNING = "Try anyway builds the game without the check that stopped it. The game may not start, may crash, or may draw parts wrongly or not at all. "
-            + "It has not been tested this way. Your game files and saves are not changed.";
+    static final String ANYWAY_WARNING = "Tap Try anyway to build without the check that failed. The game may fail to start, crash, or display graphics incorrectly. "
+            + "This configuration has not been tested. Your game files and saves are not changed.";
 
     static String lower(String s) { return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1); }
 

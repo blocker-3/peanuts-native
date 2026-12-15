@@ -710,7 +710,7 @@ final class Ondevice {
                     return;
                 }
                 show();
-                new dev.peanuts.ui.Sheet(a).setTitle("Ready to play").setMessage("Its build fits these game files: nothing needs building.\n\nBuild: " + packDir).setPositiveButton("OK", null).show();   // PEANUTS: build text in the player's words (0.1.8)
+                new dev.peanuts.ui.Sheet(a).setTitle("Ready to play").setMessage("The current build matches your game files. No rebuild is needed.\n\nBuild: " + packDir).setPositiveButton("OK", null).show();   // PEANUTS: build text in the player's words (0.1.8)
             } catch (Exception e) {
                 a.error("The app could not use this build: " + e.getMessage() + "\n\nBuild: " + packDir);
             }

@@ -52,9 +52,11 @@ What to do:
 
 When the app itself ended three times while building the same game, the queue skips it: "The app closed 3 times while building …, so this game was skipped. Its build log shows how far it got. Tap Retry to build it again."
 
-## "Paused: the phone is too hot"
+<a id="paused-the-phone-is-too-hot"></a>
 
-The build pauses while Android reports the phone too hot (thermal status severe or worse), and goes on by itself from where it stopped once it has cooled down: at once when the status is light or better, or at moderate after 2 minutes below severe. Nothing is lost. The card and **Builds** say "Paused because your phone is too hot. The build will continue when it cools down. If your phone doesn't feel hot, tap Continue anyway." The game's page says "Paused: the phone is too hot".
+## "Paused because your phone is too hot"
+
+The build pauses while Android reports the phone too hot (thermal status severe or worse), and goes on by itself from where it stopped once it has cooled down: at once when the status is light or better, or at moderate after 2 minutes below severe. Nothing is lost. The build card, **Builds** and the game's page say "Paused because your phone is too hot. The build will continue when it cools down. If your phone doesn't feel hot, tap Continue anyway."
 
 1. Let it cool: take it off the charger, or put it on a cooler. A build on the charger heats the phone more. After two pauses in one build the card says so: "Your phone keeps getting hot, and building while charging can make it hotter. Tap Continue anyway to build without cooling pauses."
 2. If the phone does not feel hot, tap **Continue anyway**. It is on the build's card, on **Builds**, on the game's page and in the notification while the queue waits for heat. The build then goes on without pausing for heat, and later builds on this device start that way too. Some devices report a hot phone at ordinary build temperatures, or keep reporting it after they cooled because their thermal report is stuck; this is for them. Only when Android reports the phone critically hot does a build still pause.

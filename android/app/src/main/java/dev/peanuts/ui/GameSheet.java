@@ -654,13 +654,18 @@ public final class GameSheet {
         built.setVisibility(View.GONE);
         PUi.add(c, built, 4);
         boolean direct = title.base != null && title.base.isDirect();
-        PUi.add(c, PUi.small(a, "Rebuild the parts that are out of date for this version of the app, and update the dual-screen companion. "
-                + (direct ? "Your original NSP/XCI files are used directly, with no .nup copy. Rebuilding is quick if little has changed."
-                + (nupForPrograms() != null ? " This file also contains other games, so a .nup is needed. Rebuild makes one from your files first (" + nupForPrograms()
-                        + ") and removes the direct folder once the build is ready."
-                : directChoiceOk() ? "" : " The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder once the build is ready.")
-                : title.base != null && title.base.plainNsp ? "Your original NSP is used. Rebuilding is quick if little has changed."
-                : "The game's .nup is kept. Rebuilding is quick if little has changed.")), 4);
+        String nupSize = direct ? nupForPrograms() : null;
+        String files;
+        if (nupSize != null) {
+            files = "This file contains multiple games. To make all of them playable, the app first imports your original game files into a single .nup (" + nupSize + "). The direct folder is removed once the build is ready.";
+        } else if (direct && !directChoiceOk()) {
+            files = "The selected update or DLC requires a .nup. The direct folder is removed once the build is ready.";
+        } else {
+            files = direct ? "Your original NSP/XCI files are used directly, with no .nup copy."
+                    : title.base != null && title.base.plainNsp ? "Your original NSP is used." : "The game's .nup is kept.";
+            files += " Rebuilding is quick if little has changed.";
+        }
+        PUi.add(c, PUi.small(a, "Rebuild the parts that are out of date for this version of the app, and update the dual-screen companion. " + files), 4);
         Button b = PUi.button(a, BuildPipeline.queueing() ? "Add to queue" : "Rebuild", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> startBuild()));
         b.setEnabled(blocked() == null && PeanutsPrefs.hasKeys(a) && PeanutsPrefs.hasFonts(a));
         PUi.add(c, b, 12, PUi.wrap());
@@ -734,7 +739,7 @@ public final class GameSheet {
         boolean out = chosenUpdate == null && !title.updates.isEmpty();   // left out by the player
         boolean again = updateDiffers(a, title);
         String upLine = probing != null ? probing.getName() : updateGone ? "No longer where it was found"
-                : again ? (title.status == LibraryScanner.Status.READY ? "Import again " + (out ? "takes it out" : "puts it in") : "Build imports again to " + (out ? "take it out" : "put it in"))
+                : again ? (out ? "The update will be removed" : "The selected update will be included") + (title.status == LibraryScanner.Status.READY ? " when you import again" : " when you build and import again")
                 : out ? "Not included" : chosenUpdate == null ? "" : newest != null && chosenUpdate.version == newest.version ? "The newest found" : "Picked by you";
         View.OnClickListener pick = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseUpdate(); };
         // a list's row: "Update 1.2.0" over its line, else "Update" over "None found" (as Base and DLC)
@@ -748,9 +753,9 @@ public final class GameSheet {
             String text = (chosenUpdate == null ? (title.updates.isEmpty() ? "No update was found for this game. The base builds on its own." : "No update selected. Tap Choose to view available updates.")
                     : updateGone ? chosenUpdate.file.getName() + " is no longer where the app found it. Pick it again."
                     : (newest != null && chosenUpdate.version == newest.version ? "The newest update found in your folders." : "The update you picked."))
-                    + (again ? " The game's .nup holds " + (inside(title) == 0 ? "no update" : "update " + versionWords(inside(title))) + " now: " + upLine + "." : "") + (title.supportedBuilds.isEmpty() ? ""
+                    + (again ? " The game's .nup holds " + (inside(title) == 0 ? "no update" : "update " + versionWords(inside(title))) + ". " + upLine + "." : "") + (title.supportedBuilds.isEmpty() ? ""
                     : " This app version builds " + supportedShortText() + "." + (vs == LibraryScanner.VersionState.SUPPORTED_OTHER ? " Its first build is slower: it looks at every shader."
-                    : vs == LibraryScanner.VersionState.UNSUPPORTED ? (out ? " Tap Choose to select an update. To try this version, tap Build anyway." : " Tap Choose another to select a different update or continue without one. To try this update, tap Build anyway.") : ""));
+                    : vs == LibraryScanner.VersionState.UNSUPPORTED ? (chosenUpdate == null ? " Tap Choose to select an update. To try the current game version, tap Build anyway." : " Tap Choose another to select a different update or continue without one. To try this update, tap Build anyway.") : ""));
             show(start("update", "update", "Update " + upValue, text, chosenUpdate == null ? null : chosenUpdate.file.getName()), keys(building ? null : new String[] {"A", chosenUpdate == null ? "Choose" : "Choose another"},
                     yKey(), new String[] {"B", "Back"}));
         });
@@ -772,8 +777,8 @@ public final class GameSheet {
                 note == null ? null : new Object[] {note, R.color.bn_danger}, add == null ? null : new Object[] {dlcAct, add});
         place(row, list, dlc, 2);
         explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "No DLC was found for this game." : names.isEmpty() ? "No DLC selected." : (left.isEmpty() ? "Found: " : "Included: ") + String.join(", ", names) + ".")
-                + (left.isEmpty() ? "" : " Not included: " + String.join(", ", left) + ".") + (note == null ? "" : " " + note + ". These shaders belong to DLC that was not imported. The base game runs, but what the DLC adds is drawn without them. "
-                + "Import again adds the DLC found now.") + (found.isEmpty() ? " Tap Add to pick a DLC file." : " Tap Choose to change which DLC is included or to add a file."), null),
+                + (left.isEmpty() ? "" : " Not included: " + String.join(", ", left) + ".") + (note == null ? "" : " " + note + ". These shaders belong to DLC that was not imported. The base game will run, but some DLC graphics may be missing or may display incorrectly. "
+                + "Tap Import again to include the selected DLC and the missing shaders.") + (found.isEmpty() ? " Tap Add to pick a DLC file." : " Tap Choose to change which DLC is included or to add a file."), null),
                 keys(building ? null : new String[] {"A", dlcAct}, yKey(), new String[] {"B", "Back"})));
         // the DLC added here: each can be taken out again
         for (File f : added) {

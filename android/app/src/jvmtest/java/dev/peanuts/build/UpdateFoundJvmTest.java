@@ -39,7 +39,7 @@ public final class UpdateFoundJvmTest {
                 && UpdateFound.what(UpdateFound.of(Arrays.asList(file(D, dlc1, 0), file(D, dlc2, 0)), supported), "").equals("2 add-ons found"), "two add-ons");
         // "Not now" remembers these finds; a newer one is another key
         check(!UpdateFound.of(Arrays.asList(file(D, dlc1, 0)), supported).key().equals(UpdateFound.of(Arrays.asList(file(D, dlc1, 0), file(D, dlc2, 0)), supported).key()), "keys");
-        check(UpdateFound.ask(f, "Animal Crossing").startsWith("They are beside the game file of Animal Crossing, which"), UpdateFound.ask(f, "Animal Crossing"));
+        check(UpdateFound.ask(f, "Animal Crossing").startsWith("An update and additional DLC were found in the same folder as Animal Crossing, but are not included in the current .nup."), UpdateFound.ask(f, "Animal Crossing"));
 
         // the cover's Build skips Import again's confirmation only when the plan takes what the question named (found in review: Reimport.plan takes the
         // newest update file beside the .nup, one the profile does not know too, or the one the player picked on the game's page)

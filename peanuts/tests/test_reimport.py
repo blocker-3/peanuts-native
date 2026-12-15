@@ -248,15 +248,15 @@ class Logic(unittest.TestCase):
                  'u,0100152000022800,262144,' + str(f['up4_nsp']), 'u,0100152000022800,196608,' + str(f['up3_nsp']), 'd,0100152000023001,0,' + str(f['dlc1_nsp'])]
         p = self.plan(f['game_nup'], 500 * MB, '-;0:0100152000023001,0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['dlc'], p['take']), ('null', 'null', '', '0:0100152000023001,0100152000023002'), 'no update, no DLC: neither is missing')
-        self.assertIn('Not included, as you chose on the game page: the update the .nup has (v4), 2 of the DLC the .nup has.||Found: the base game (base.nsp), no update, no DLC.', p['confirm'])
+        self.assertIn('Excluded from this import: the update the .nup has (v4), 2 of the DLC the .nup has.||Found: the base game (base.nsp), no update, no DLC.', p['confirm'])
         p = self.plan(f['game_nup'], 500 * MB, '-;196608:0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['dlc'], p['take']), ('null', 'up3.nsp 196608', 'dlc1.nsp', '196608:0100152000023002'), 'the older update that was picked')
-        self.assertIn('Not included, as you chose on the game page: the update the .nup has (v4), 1 of the DLC the .nup has.||', p['confirm'])
+        self.assertIn('Excluded from this import: the update the .nup has (v4), 1 of the DLC the .nup has.||', p['confirm'])
         p = self.plan(f['game_nup'], 500 * MB, '-;131072:', [d], *parts)
         self.assertIn('Missing: the update picked on the game page (v2); 1 of the DLC the .nup has (0100152000023002).', p['missing'])
         p = self.plan(f['game_nup'], 500 * MB, '-;-1:0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['take']), ('null', 'up4.nsp 262144', '262144:0100152000023002'), 'no update picked: the newest found, and only it')
-        self.assertIn('Not included, as you chose on the game page: 1 of the DLC the .nup has.', p['confirm'])
+        self.assertIn('Excluded from this import: 1 of the DLC the .nup has.', p['confirm'])
 
     def test_one_file_with_everything(self):   # a repack: the game, its update and its DLC in one file
         d, f = self.files('one', game_nup=1, all_nsp=9)

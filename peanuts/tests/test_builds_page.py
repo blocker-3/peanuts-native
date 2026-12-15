@@ -137,7 +137,7 @@ class Wiring(unittest.TestCase):
         # "The build pauses after its step", and on the Thor the step stopped within a second. Two lines at most: Android cuts a toast after them
         page = read(UI / 'BuildsPage.java')
         self.assertNotIn('pauses after its step', page)
-        self.assertIn('"The build stops now. Tap Resume to continue where it stopped."', page)
+        self.assertIn('"Pausing the build. Tap Resume to continue."', page)
 
     def test_only_while_charging_and_overnight(self):
         """Settings › Library › Builds: two waits of the queue the player sets; a new build waits for them, the one that builds goes on"""

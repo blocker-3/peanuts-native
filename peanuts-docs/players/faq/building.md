@@ -116,7 +116,7 @@ builds: a build that runs goes on when the phone is unplugged, or at 7:00. **Ove
 on Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.
 
 While a game builds, the build pauses when the phone gets too hot and goes on by itself from where it stopped once it has
-cooled. The game's **Build** area then says "Paused: the phone is too hot". If it keeps pausing (a phone on its charger heats
+cooled. The game's **Build** area then says "Paused because your phone is too hot. The build will continue when it cools down." If it keeps pausing (a phone on its charger heats
 up more), tap **Continue anyway** on the build card, in the **Build** area, on the Builds page or in the notification. The build
 then goes on without pausing for heat, and later builds on this device do too. A phone that gets very hot still pauses. The
 pause for a low battery has no such button.
@@ -129,7 +129,7 @@ with L1 and R1 on a controller.
 
 - **Now**: the game that builds, its steps with their times, its percentage and the time left, why the queue waits, **Pause**,
   **Stop** and **Continue anyway**. Under **Up next**, each waiting game with its place and its time, and when they will all be
-  done ("All done at about …"); **Build all…** and **Stop all**. With nothing to build it says **Nothing builds now**.
+  done ("All done at about …"); **Build all…** and **Stop all**. With nothing to build it says **No builds in progress**.
 - **History**: the builds that ended on this device, by day. A ready one shows how long it took. Tap a stopped one for why, in
   words, and what helps: **Resume** or **Retry**, **Free up space**, **Import again with DLC**, **Try anyway**, **Share build
   log**, **Game page** and **Dismiss**.

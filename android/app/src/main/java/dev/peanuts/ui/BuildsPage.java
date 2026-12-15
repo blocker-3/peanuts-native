@@ -300,11 +300,11 @@ public final class BuildsPage {
         if (!waiting.isEmpty()) upNext(a, c, n, q, waiting);
         if (n == null && waiting.isEmpty()) {
             LinearLayout e = card(a);
-            e.addView(PUi.text(a, "Nothing builds now", 16, R.color.bn_text, 700));
+            e.addView(PUi.text(a, "No builds in progress", 16, R.color.bn_text, 700));
             android.text.SpannableStringBuilder none = new android.text.SpannableStringBuilder("To build an individual game, open its page. To build all games that need a build, tap ");
             int bold = none.length();
             none.append("Build all").setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), bold, none.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            none.append(". History shows the builds that ended.");
+            none.append(". Open History to view completed and interrupted builds.");
             PUi.add(e, PUi.small(a, none), 4);
             Button all = PUi.button(a, "Build all…", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> Library.buildAll(a)));
             PUi.add(e, all, 12, PUi.wrap());
@@ -328,7 +328,7 @@ public final class BuildsPage {
         col.addView(name);
         BuildQueue.Item it = n.mods ? null : q.get(n.id);
         String place = it == null ? "" : q.placeText(it);
-        String sub = n.mods ? "Made in Mods & Cheats, separate from the game's build" : (place.isEmpty() ? "Building" : place) + (n.companion ? ", the companion installs after the build" : "");
+        String sub = n.mods ? "Building a separate version with mods." : (place.isEmpty() ? "Building" : place) + (n.companion ? ", the companion will be installed after the build" : "");
         col.addView(PUi.small(a, sub));
         top.addView(col, PUi.weight());
         card.addView(top);
@@ -352,7 +352,7 @@ public final class BuildsPage {
         } else PUi.add(card, PUi.small(a, n.detail), 8);
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        Button pause = n.mods ? null : PUi.button(a, "Pause", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toasts.makeText(a, "The build stops now. Tap Resume to continue where it stopped.", Toast.LENGTH_LONG).show(); }));
+        Button pause = n.mods ? null : PUi.button(a, "Pause", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toasts.makeText(a, "Pausing the build. Tap Resume to continue.", Toast.LENGTH_LONG).show(); }));
         Button stop = PUi.button(a, "Stop", pause == null ? PUi.Kind.TONAL : PUi.Kind.SOFT, v -> stopAsk(a, n));
         if (pause != null) { buttons.addView(pause, PUi.wrap()); keyed.add(pause); }
         LinearLayout.LayoutParams sl = PUi.wrap();
@@ -596,9 +596,9 @@ public final class BuildsPage {
         BuildQueue q = BuildPipeline.queue(a);
         BuildQueue.Item r = q.running();
         List<BuildQueue.Item> w = q.waiting();
-        String now = r != null ? "The build of " + r.name() + " stops, and " : "";
+        String now = r != null ? "The build for " + r.name() + " will stop. " : "";
         String rest = w.size() == 1 ? w.get(0).name() + " will be removed from the queue." : w.size() + " waiting games will be removed from the queue.";
-        PUi.confirmDanger(a, "Stop the build queue?", now + rest + " What is built so far is kept. To add a game again, tap Build on its page.", "Stop all", () -> {
+        PUi.confirmDanger(a, "Stop the build queue?", now + rest + " Build progress is preserved. To add a game again, tap Build on its page.", "Stop all", () -> {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
             BuildPipeline.cancelAll(a);
         });
@@ -761,8 +761,8 @@ public final class BuildsPage {
                 else if (nup && GameSheet.dlcFound(t))
                     main.add(PUi.button(a, "Import again with DLC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null))));
                 else if (!inArea) main.add(PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));
-                main.add(PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "This builds " + t.name + " without the shaders that belong to its DLC. "
-                        + "The base game runs, but what the DLC adds is drawn without them. Import again with DLC adds them later. "
+                main.add(PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "The build for " + t.name + " will exclude shaders from DLC that was not imported. "
+                        + "The base game will run, but some DLC graphics may be missing or may display incorrectly. "
                         + "Your game files and saves do not change.", "Try anyway", () -> lib.tryAnyway(t))));
                 break;
             case BuildListener.NO_KIT:   // the build card's buttons: the stop's notification opens this page
@@ -848,7 +848,7 @@ public final class BuildsPage {
         BuildSteps.Now n = BuildSteps.now(a);
         int waiting = BuildPipeline.queue(a).waiting().size();
         String text = n != null ? n.name + " builds now" + (waiting == 0 ? "." : waiting == 1 ? ", and 1 game waits." : ", and " + waiting + " games wait.")
-                : waiting > 0 ? waiting + (waiting == 1 ? " game waits." : " games wait.") : "Nothing builds now. History shows the builds that ended.";
+                : waiting > 0 ? waiting + (waiting == 1 ? " game waits." : " games wait.") : "No builds in progress. Open History to view completed and interrupted builds.";
         show(a, start("page", "build", "Builds", text, null), keys(new String[] {"B", "Home"}, new String[] {"L", ""}, new String[] {"R", "Tabs"}));
     }
 
