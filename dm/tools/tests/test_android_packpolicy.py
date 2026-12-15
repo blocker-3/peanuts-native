@@ -1,5 +1,5 @@
 """The on-device job's automatic pause (android/app/src/ondevice PackPolicy.java, used by PackService) on the JVM: battery below 20 % and not charging; thermal
-status SEVERE or worse, held until MODERATE or better; Go on anyway lifts the heat pause below CRITICAL (GitHub #38: a handheld that reports SEVERE while cool).
+status SEVERE or worse, held until MODERATE or better; Continue anyway lifts the heat pause below CRITICAL (GitHub #38: a handheld that reports SEVERE while cool).
 Also the readings each pause writes to the step's log. Skipped without a JDK.
 PEANUTS (#803): the heat pause goes on at LIGHT or better, or at MODERATE once it has lasted PackPolicy.COOL_MS; it stops only the steps that keep what they
 did (split, shaders) and holds the others where they are (PackService.hold, pack_android.py held())."""
@@ -44,7 +44,7 @@ class Policy(unittest.TestCase):
                                       '80 1 0 thermal 0 0', '80 1 3 thermal 0 600000', '80 1 2 - 0 0'),
                          [['thermal', 'true'], ['thermal', 'true'], ['-', 'false'], ['-', 'false'], ['-', 'false'], ['thermal', 'true'], ['-', 'false']])
 
-    def test_heat_cool_down_with_go_on_anyway(self):   # Go on anyway's rule has no cool-down: held at CRITICAL only, until SEVERE or better
+    def test_heat_cool_down_with_go_on_anyway(self):   # Continue anyway's rule has no cool-down: held at CRITICAL only, until SEVERE or better
         self.assertEqual(self.reasons('80 1 3 thermal 1 0', '80 1 4 thermal 1 600000', '80 1 2 thermal 1 0'), [['-', 'false'], ['thermal', 'false'], ['-', 'false']])
 
     def test_heat_stops_only_steps_that_keep_their_work(self):   # the code step began again from 0 at every pause: it is held now
@@ -62,7 +62,7 @@ class Policy(unittest.TestCase):
         self.assertLess(stop.index('unhold();'), stop.index('engine.interrupt();'))
         tool = src[src.index('unhold();   // PEANUTS: no hold left'):]
         self.assertLess(tool.index('unhold();'), tool.index('code = engine.run('))
-        # the heat pauses are counted per run, for the card's and the notification's Go on anyway (Job.hotAgain)
+        # the heat pauses are counted per run, for the card's and the notification's Continue anyway (Job.hotAgain)
         self.assertIn('j.heatPauses(++heatPauses)', src)
         self.assertIn('heatPauses = 0;', src)
         note = src[src.index('private Notification note(Job j)'):]
@@ -93,7 +93,7 @@ class Policy(unittest.TestCase):
         import re
         words = lambda s: re.search(r'HOT_AGAIN = "([^"]+)"', s).group(1)
         self.assertEqual(words(pol), words(prep))
-        self.assertEqual(words(pol), 'The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.')
+        self.assertEqual(words(pol), 'Your phone keeps getting hot, and building while charging can make it hotter. Tap Continue anyway to build without cooling pauses.')
         at = lambda s: re.search(r'HOT_AGAIN_AT = (\d+)', s).group(1)
         self.assertEqual(at(pol), at(prep))
         self.assertNotIn('\u2014', words(pol))

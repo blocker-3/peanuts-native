@@ -101,7 +101,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     static final String DAMAGED = ": the game file is damaged: ";
 
     /** The warning Try anyway shows before it relaxes a check: what may go wrong, plainly */
-    static final String ANYWAY_WARNING = "This goes on without the check that stopped it. The game may not start, may crash, or may draw parts wrongly or not at all. "
+    static final String ANYWAY_WARNING = "Try anyway builds the game without the check that stopped it. The game may not start, may crash, or may draw parts wrongly or not at all. "
             + "It has not been tested this way. Your game files and saves are not changed.";
 
     static String lower(String s) { return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1); }
@@ -128,8 +128,8 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         int only = red.indexOf(GUEST_VULKAN_ONLY);
         if (only >= 0) {
             String rest = red.substring(only + GUEST_VULKAN_ONLY.length()).trim(), version = rest.contains(";") ? rest.substring(0, rest.indexOf(';')).trim() : "";
-            return coded(ID_GUEST_VULKAN, step, code, red, new Failure(what + " This game plays only from " + (version.isEmpty() ? "" : version + ", ")
-                    + "the version its own Vulkan shaders were checked with. Add that update to the game, then build again.", detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0));
+            return coded(ID_GUEST_VULKAN, step, code, red, new Failure(what + " This game plays only with " + (version.isEmpty() ? "" : version + ", ")
+                    + "the version its Vulkan shaders were checked on. Add that update to the game, then build again.", detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0));
         }
         // PEANUTS end
         if (red.contains("MemoryError") || red.contains("out of memory") || code == 137)
@@ -303,8 +303,8 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     static String quietText(long seconds) {
         if (seconds < 60) return "";
         long m = seconds / 60;
-        return m < 60 ? ", still working (no news for " + m + " min)"   // PEANUTS: build text in the player's words (0.1.8)
-                : String.format(Locale.getDefault(), ", still working (no news for %d h %02d min)", m / 60, m % 60);
+        return m < 60 ? ", still working (no update for " + m + " min)"   // PEANUTS: build text in the player's words (0.1.8)
+                : String.format(Locale.getDefault(), ", still working (no update for %d h %02d min)", m / 60, m % 60);
     }
 
     /**
@@ -338,7 +338,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
      * was left unfinished, or a Prepare that stopped part way (a job beside the dump that is not done)
      */
     static String needsPreparing(boolean packThere, boolean unfinished, boolean jobStopped) {
-        if (jobStopped) return "The build was not finished. Tap Continue preparing to go on from where it stopped.";   // PEANUTS: build text in the player's words (0.1.8)
+        if (jobStopped) return "The build was not finished. Tap Continue preparing to continue from where it stopped.";   // PEANUTS: build text in the player's words (0.1.8)
         if (unfinished) return "The game's build was left unfinished. Tap Prepare to finish it. It takes a few minutes, and the shaders are kept.";
         if (packThere) return "The game's build cannot be read. Tap Prepare to build it again.";
         return "Not built yet. Tap Prepare to build it from your game files.";

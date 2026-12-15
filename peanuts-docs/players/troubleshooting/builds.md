@@ -41,7 +41,7 @@ Android ends a process when the phone runs short of memory, and a build is a lar
 - "The phone ran out of memory while finding the shaders. Close other apps, then tap Retry."
 - "… stopped. Android closed it. Close other apps, then tap Retry."
 - "Android closed the build … times while … Close other apps, then tap Retry."
-- "The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on."
+- "The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. Your progress is saved automatically, so you can resume where it left off. Tap Resume on the game's card to continue."
 
 What to do:
 
@@ -50,25 +50,25 @@ What to do:
 3. Settings › Help › **Readiness check** shows **Memory**: how much the phone has and how much is free now.
 4. If it still stops, build the game on a computer and copy it to the phone ([Building games](../faq/building.md)), or report it (below). The build log's summary says how Android ended the build's processes.
 
-When the app itself ended three times while building the same game, the queue goes on without it: "The app ended 3 times while building …, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again."
+When the app itself ended three times while building the same game, the queue skips it: "The app closed 3 times while building …, so this game was skipped. Its build log shows how far it got. Tap Retry to build it again."
 
 ## "Paused: the phone is too hot"
 
-The build pauses while Android reports the phone too hot (thermal status severe or worse), and goes on by itself from where it stopped once it has cooled down: at once when the status is light or better, or at moderate after 2 minutes below severe. Nothing is lost. The card says "Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. If the phone does not feel hot, tap Go on anyway." The game's page says "Paused: the phone is too hot", and **Builds** says "Waiting: the phone is hot".
+The build pauses while Android reports the phone too hot (thermal status severe or worse), and goes on by itself from where it stopped once it has cooled down: at once when the status is light or better, or at moderate after 2 minutes below severe. Nothing is lost. The card and **Builds** say "Paused because your phone is too hot. The build will continue when it cools down. If your phone doesn't feel hot, tap Continue anyway." The game's page says "Paused: the phone is too hot".
 
-1. Let it cool: take it off the charger, or put it on a cooler. A build on the charger heats the phone more. After two pauses in one build the card says so: "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing."
-2. If the phone does not feel hot, tap **Go on anyway**. It is on the build's card, on **Builds**, on the game's page and in the notification while the queue waits for heat. The build then goes on without pausing for heat, and later builds on this device start that way too. Some devices report a hot phone at ordinary build temperatures, or keep reporting it after they cooled because their thermal report is stuck; this is for them. Only when Android reports the phone critically hot does a build still pause.
+1. Let it cool: take it off the charger, or put it on a cooler. A build on the charger heats the phone more. After two pauses in one build the card says so: "Your phone keeps getting hot, and building while charging can make it hotter. Tap Continue anyway to build without cooling pauses."
+2. If the phone does not feel hot, tap **Continue anyway**. It is on the build's card, on **Builds**, on the game's page and in the notification while the queue waits for heat. The build then goes on without pausing for heat, and later builds on this device start that way too. Some devices report a hot phone at ordinary build temperatures, or keep reporting it after they cooled because their thermal report is stuck; this is for them. Only when Android reports the phone critically hot does a build still pause.
 
-Between two games of the queue the same wait shows as "Waiting: the phone is hot" and "The phone is hot. The next build starts when it has cooled down.", with **Go on anyway**.
+Between two games of the queue the same wait shows as "Waiting: the phone is hot" and "The phone is hot. The next build starts when it has cooled down.", with **Continue anyway**.
 
 ### The other waits
 
 | What you see | What it means and what to do |
 |---|---|
-| "Paused: the battery is below 20 %. Plug in the charger to go on." or "Waiting: the battery is low" | The battery is below 20 % and the phone is not charging. Plug it in; the build goes on by itself. |
+| "Paused: the battery is below 20 %. Plug in the charger to continue." or "Waiting: the battery is low" | The battery is below 20 % and the phone is not charging. Plug it in; the build goes on by itself. |
 | "Waiting: a game is running" | A game of this app is open. Close it, and the next build starts. |
 | "Waiting for the charger" | Settings › Library › **Only while charging** is on. Plug in, or turn it off. |
-| "Waiting for the night" | Settings › Library › **Overnight** is on: new builds start from 23:00 to 7:00. Wait, or turn it off. |
+| "Waiting until 23:00" | Settings › Library › **Overnight** is on: new builds start from 23:00 to 7:00. Wait, or turn it off. |
 | "A build with mods is running. The next build starts when it has finished." | A build with mods comes first. Wait for it. |
 | "Import pack is working on the next game. Its build starts when the import has finished." | Wait for the pack's import. |
 | "The build queue is paused" | The queue was paused, for example with **Pause** on **Builds**. Nothing starts until you tap **Resume** there. |
@@ -79,21 +79,21 @@ Probably not stuck. A large game can stay on one step for many minutes. Tap its 
 
 The app watches every build and stops one that is really stuck:
 
-- "The build made no progress for …, so it was stopped. What it made so far is kept. Tap Resume on the game's card to go on.": the build changed nothing and did no work for 30 minutes, or changed nothing for 3 hours while it worked.
-- "The build stopped making progress. Tap Resume on the game's card to go on.": the build's process stopped running it for 10 minutes.
-- "The import of … made no progress for 30 minutes, so it was stopped and the queue went on. What it had written was deleted.": the import starts over at the next try.
+- "The build made no progress for …, so it was stopped. Your progress is saved automatically, so you can resume where it left off. Tap Resume on the game's card to continue.": the build changed nothing and did no work for 30 minutes, or changed nothing for 3 hours while it worked.
+- "The build stopped making progress. Tap Resume on the game's card to continue.": the build's process stopped running it for 10 minutes.
+- "The import of … made no progress for 30 minutes, so it was stopped and the queue continued with the next game. What it had written was deleted.": the import starts over at the next try.
 
 1. Tap **Resume** (or **Retry** after an import).
 2. If it stops at the same place again, send its build log (below).
 
 ## The build stopped when the screen went off, or when you left the app
 
-A build goes on when you leave the app or the screen goes off, but Android can stop it. The messages:
+A build continues when you leave the app or the screen goes off, but Android can stop it. The messages:
 
 - "Android did not let the build start in the background. Nothing is lost. Open … and tap Resume on the game's card."
-- "Paused: Android allows only so much background work a day. The build of … goes on when you open the app." Android 15 and newer allow a limited time of such work a day.
-- "The build stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on."
-- "Stopped by you. What it made so far is kept.": **Stop** on the card or **Cancel** in the notification stopped it.
+- "Paused: Android allows only so much background work a day. The build of … continues when you open the app." Android 15 and newer allow a limited time of such work a day.
+- "The build stopped because its process ended and Android did not start it again. Your progress is saved automatically, so you can resume where it left off. Tap Resume on the game's card to continue."
+- "Stopped by you. Your progress is saved automatically, so you can resume where it left off.": **Stop** on the card or **Cancel** in the notification stopped it.
 
 What to do:
 
@@ -192,7 +192,7 @@ Without internet on the phone, tap **Use a kit file…**: it names the file to d
 | "… stopped on a bug in the app's tools (…), so Retry will stop the same way." or "… this app version's setup for this game lacks its '…' entry" | Look for a newer app version (Settings › App › **Check for updates**), or report it with the build log. |
 | "This app version's shader maker does not match the rest of the app, so Retry will not help." | Install the newest release of the app, or report it. |
 | "This app version is missing a file it needs for this game. Install the app again, then tap Retry." | Install the app again, then tap **Retry**. |
-| "The app crashed while importing …'s game files, so the queue went on without it. What the import wrote was deleted." | Tap **Retry**. If it crashes again, report it with the build log. |
+| "The app crashed while importing …'s game files, so this game was skipped. What the import wrote was deleted." | Tap **Retry**. If it crashes again, report it with the build log. |
 | "The build stopped because of a problem in the app. Tap Retry. If it stops again, share the build log with a bug report." | Tap **Retry**; if it stops again, report it. |
 
 ## What to send

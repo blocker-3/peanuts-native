@@ -105,9 +105,9 @@ public final class Reimport {
         if (!gone.isEmpty()) {
             List<String> where = new ArrayList<>();
             if (roots != null) for (File r : roots) where.add(r.getPath());
-            p.missing = "Import again makes the .nup from your game files, and not all of them were found. Missing: " + String.join("; ", gone) + ". Looked in "
-                    + (where.isEmpty() ? "no folder (none is set in Settings › Library)" : String.join(", ", where))
-                    + ", two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap "
+            p.missing = "Import again could not find all your game files. Missing: " + String.join("; ", gone) + ". Searched in "
+                    + (where.isEmpty() ? "no folder (none is set in Settings › Library)" : String.join(", ", where) + " (up to two folders deep)")
+                    + " and among the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap "
                     + "Import again. Nothing was changed.";
         }
         return p;
@@ -119,7 +119,7 @@ public final class Reimport {
                 + "Deleted: the .nup that is there now (" + size(p.oldBytes) + ", " + p.nup.getPath() + "). It is replaced only when the new one is complete: if the "
                 + "import fails or is stopped, the game stays as it is.\n\n"
                 + "Kept: your saves, mods and settings, and the built game until the new build replaces it.\n\n"
-                + (p.leaves.isEmpty() ? "" : "Left out, as you chose on the game page: " + String.join(", ", p.leaves) + ".\n\n")
+                + (p.leaves.isEmpty() ? "" : "Not included, as you chose on the game page: " + String.join(", ", p.leaves) + ".\n\n")
                 + "Found: " + found(p) + ". These files must stay in their folders until the import is done.";
     }
 

@@ -124,7 +124,7 @@ class Wiring(unittest.TestCase):
     def test_builds_page(self):
         page = read(UI / 'BuildsPage.java')
         for words in ('"Now", "History"', '"Up next"', '"Build next"', '"Move up"', '"Move down"', '"Remove from queue"', '"Build all…"', '"Stop all"',
-                      '"Share build log"', '"Dismiss"', '"Resume"', '"Free up space"', '"Retry"', '"Import again with DLC"', '"Try anyway"', '"Go on anyway"'):
+                      '"Share build log"', '"Dismiss"', '"Resume"', '"Free up space"', '"Retry"', '"Import again with DLC"', '"Try anyway"', '"Continue anyway"'):
             self.assertIn(words, page, words)
         self.assertIn('android.R.attr.progressBarStyleSmall', page, 'the step that runs turns (no hourglass)')
         self.assertIn('else if (s == n.stage) t.setText(n.stagePercent >= 0 ? n.stagePercent + " %" : "");', page, 'its own percent beside it')
@@ -137,7 +137,7 @@ class Wiring(unittest.TestCase):
         # "The build pauses after its step", and on the Thor the step stopped within a second. Two lines at most: Android cuts a toast after them
         page = read(UI / 'BuildsPage.java')
         self.assertNotIn('pauses after its step', page)
-        self.assertIn('"The build stops now. Resume goes on where it stopped."', page)
+        self.assertIn('"The build stops now. Tap Resume to continue where it stopped."', page)
 
     def test_only_while_charging_and_overnight(self):
         """Settings › Library › Builds: two waits of the queue the player sets; a new build waits for them, the one that builds goes on"""
@@ -178,7 +178,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('new Group("Builds", r("Only while charging", "battery"), r("Overnight", "sleep")),', read(UI / 'SettingsSections.java'))
         page = read(UI / 'BuildsPage.java')
         self.assertIn('"Waiting for the charger"', page)
-        self.assertIn('"Waiting for the night"', page)
+        self.assertIn('"Waiting until " + BuildQueue.NIGHT_FROM + ":00"', page)
         self.assertIn('GamePagePort.showSettings(a, "Builds")', page, 'the wait card opens where to turn it off')
 
 

@@ -150,7 +150,7 @@ class Starts(unittest.TestCase):
         self.assertRegex(br, r'if \(!ending\) \{ stopForeground\(STOP_FOREGROUND_REMOVE\); stopSelf\(startId\); \}')
 
     def test_a_check_takes_the_devices_go_on_anyway_as_a_jobs_run_does(self):
-        # Go on anyway, remembered for the device (#93): a job's run starts with the heat pause lifted, the check started with it in place (heatOverride =
+        # Continue anyway, remembered for the device (#93): a job's run starts with the heat pause lifted, the check started with it in place (heatOverride =
         # false) and so, on a phone whose thermal HAL says SEVERE at ordinary temperatures, ended at each start ("waits (thermal)") and never ran. checkKept
         # looks at the pause once, at its start, so the policy is worked out again with the override first
         s = PACK.read_text(encoding='utf-8')

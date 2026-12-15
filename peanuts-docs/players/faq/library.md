@@ -183,7 +183,7 @@ the bar each button is an icon: with a controller, the button you move to shows 
 - **View** changes how Home shows the covers: **Grid**, **Row**, **Compact**, **Carousel** or **Covers**. Hold it to choose.
 - **Build all** shows while some game needs a build: see [Building games](building.md#can-i-build-several-games-one-after-the-other).
 
-In **Sort**, **Keep Ready, Build needed and Not supported yet apart** is on by default: **All** shows the ready games first,
+In **Sort**, **Group games by build status: Ready, Build needed, and Not supported yet** is on by default: **All** shows the ready games first,
 then the ones that need a build, then the unsupported ones, each in the chosen order. Off, **All** is one list. Games that
 build stay at the top either way. The app remembers your choice.
 

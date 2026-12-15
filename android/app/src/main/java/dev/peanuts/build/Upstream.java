@@ -271,7 +271,7 @@ final class Upstream {
 
     static Intent packBind(Context c) throws ClassNotFoundException { return new Intent(c, k("PackService")); }
 
-    /** The packer's Go on anyway (PackService.ACTION_GO_ON, EXTRA_FROM): its heat pause is lifted while it runs the job; from the build card (#803) */
+    /** The packer's Continue anyway (PackService.ACTION_GO_ON, EXTRA_FROM): its heat pause is lifted while it runs the job; from the build card (#803) */
     static Intent packGoOn(Context c) throws ClassNotFoundException {
         return new Intent(c, k("PackService")).setAction("dev.nxnative.android.pack.GO_ON").putExtra("from", "card");
     }

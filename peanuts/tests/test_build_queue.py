@@ -47,7 +47,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('return START_STICKY;', s, 'Android starts the service again after its process ended')
         self.assertIn('while (!cancelAll && !q.held())', s)
         self.assertIn('waitTurn(q, next)', s)
-        # the wait reuses the packer's own pause rule (PackPolicy) with its remembered Go on anyway (#93), and waits for a running game and a build with mods
+        # the wait reuses the packer's own pause rule (PackPolicy) with its remembered Continue anyway (#93), and waits for a running game and a build with mods
         self.assertIn('Upstream.k("PackPolicy"), null, "reason"', s)
         self.assertIn('peanuts_heat.xml', s)
         self.assertIn('":game"', s)
@@ -87,7 +87,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"peanuts-import-watch"', s)
         self.assertIn('iw.done();', s)
         self.assertIn('if (iw.hung() && rc != 0)', s)
-        self.assertRegex(s, r'made no progress for " \+ minutes\(hangMs\) \+ ", so it was stopped and the queue went on\."[^;]*BuildListener\.OTHER\);')
+        self.assertRegex(s, r'made no progress for " \+ minutes\(hangMs\) \+ ", so it was stopped and the queue continued with the next game\."[^;]*BuildListener\.OTHER\);')
         self.assertIn('android.os.Process.killProcess(android.os.Process.myPid());', s)
         self.assertIn('BuildWatch.full(why)', s)
         # the test time is read only by a build with the fake engine

@@ -12,7 +12,7 @@ import java.util.Locale;
  * </ul>
  * PEANUTS (#803): a heat pause stops the step in hand only when the step keeps what it did ({@link #heatStops}: the split's scan results, the translated
  * shaders); any other step is held where it is (PackService's hold file, pack_android.py held()) and goes on from there, or finishes when its tool cannot hold.
- * "Go on anyway" (the card and the notification, while a heat pause waits) overrides the heat pause for as long as the job runs in this service: a thermal HAL that
+ * "Continue anyway" (the card and the notification, while a heat pause waits) overrides the heat pause for as long as the job runs in this service: a thermal HAL that
  * reports SEVERE on a cool handheld (GitHub #38) no longer holds the job. CRITICAL or worse still pauses (until SEVERE or better): there the system itself is about
  * to throttle hard or shut down. The battery pause has no override.
  */
@@ -25,9 +25,11 @@ final class PackPolicy {
     // PEANUTS begin: the heat pause's cool-down and the steps it stops (#803)
     /** A heat pause at MODERATE goes on once the status has stayed below SEVERE this long (PackService counts from the fall); at LIGHT or better it goes on at once */
     static final long COOL_MS = 120_000;
-    /** From this many heat pauses in one run of the job the card and the notification put Go on anyway first, with {@link #HOT_AGAIN} */
+    /** From this many heat pauses in one run of the job the card and the notification put Continue anyway first, with {@link #HOT_AGAIN} */
     static final int HOT_AGAIN_AT = 2;
-    static final String HOT_AGAIN = "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.";
+    /** The card's and the notification's first words in a heat pause (as the Builds page's) */
+    static final String HEAT_PAUSED = "Paused because your phone is too hot. The build will continue when it cools down.";
+    static final String HOT_AGAIN = "Your phone keeps getting hot, and building while charging can make it hotter. Tap Continue anyway to build without cooling pauses.";
 
     /** Whether a heat pause stops (interrupts) the tool of this step: only a step that keeps what it did and goes on from it. Every other one is held */
     static boolean heatStops(String step) { return "split".equals(step) || "shaders".equals(step); }
@@ -42,7 +44,7 @@ final class PackPolicy {
     }
     // PEANUTS end
 
-    /** Why the job waits ("battery", "thermal"), null when it may run. was: the reason it waits now (null: it runs); heatOverride: Go on anyway was tapped */
+    /** Why the job waits ("battery", "thermal"), null when it may run. was: the reason it waits now (null: it runs); heatOverride: Continue anyway was tapped */
     static String reason(int batteryPct, boolean charging, int thermal, String was, boolean heatOverride) {
         return reason(batteryPct, charging, thermal, was, heatOverride, Long.MAX_VALUE);   // PEANUTS: no cool-down known (the build queue's wait between games)
     }
@@ -56,7 +58,7 @@ final class PackPolicy {
         return null;
     }
 
-    /** Whether Go on anyway applies to this wait: a heat pause that the override lifts (not one at CRITICAL or worse) */
+    /** Whether Continue anyway applies to this wait: a heat pause that the override lifts (not one at CRITICAL or worse) */
     static boolean canOverride(String reason, int thermal) { return "thermal".equals(reason) && thermal < CRITICAL; }
 
     static String thermalName(int s) {

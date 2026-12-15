@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
  *     stops and leaves a notification with Resume.</li>
  * <li>Battery below 20 % and not charging, or thermal status SEVERE or worse (PackPolicy): the tool is interrupted, the job waits (paused, wake lock released) and
  *     goes on by itself when charging / cooled (thermal MODERATE or better). Each pause and each going on is a line in the step's log with the thermal status, the
- *     thermal headroom and the battery. A heat pause offers Go on anyway (ACTION_GO_ON: the card and the notification), which lifts it while this service runs the job.
+ *     thermal headroom and the battery. A heat pause offers Continue anyway (ACTION_GO_ON: the card and the notification), which lifts it while this service runs the job.
  *     PEANUTS (#803): a heat pause interrupts only a step that keeps what it did (PackPolicy.heatStops); the others are held where they are (hold) and go on
  *     from there, and it goes on at LIGHT or better, or at MODERATE after PackPolicy.COOL_MS.</li>
  * <li>Android 14+'s 6 hours a day for dataSync services (onTimeout): paused like Pause, reason "timeout"; the launcher's Resume, once the app is open, goes on.</li>
@@ -61,7 +61,7 @@ import java.util.regex.Pattern;
  */
 public final class PackService extends Service {
     static final String ACTION_START = "dev.nxnative.android.pack.START", ACTION_PAUSE = "dev.nxnative.android.pack.PAUSE";
-    /** Go on anyway: the heat pause is lifted (PackPolicy) until the job stops in this service; EXTRA_FROM says who asked */
+    /** Continue anyway: the heat pause is lifted (PackPolicy) until the job stops in this service; EXTRA_FROM says who asked */
     static final String ACTION_GO_ON = "dev.nxnative.android.pack.GO_ON";
     static final String EXTRA_JOB = "job";
     /** ACTION_PAUSE's sender, for the logs (a job paused with reason "user"): notification, launcher or adb; missing = an intent from elsewhere */
@@ -105,12 +105,12 @@ public final class PackService extends Service {
     private static String upgradedPack;   // PEANUTS: only a successful upgrade can finish its own waiting jobs
     private static final Map<File, java.util.function.BooleanSupplier> afterShortTool = new LinkedHashMap<>();
     private PrepareText.Failure failure;   // what the last step that failed said for the card (step() sets it with its reason; the worker thread only)
-    private volatile boolean heatOverride;   // Go on anyway: the heat pause is lifted while this service runs the job
+    private volatile boolean heatOverride;   // Continue anyway: the heat pause is lifted while this service runs the job
     // PEANUTS begin: the heat pause holds the step in hand where it is instead of ending it (#803: the code step was interrupted at each pause and began
     // again from 0, 74 times in 4 hours on an AYN Odin 3 on its charger)
     private volatile boolean held;   // the tool in hand is held (holdFile), not interrupted
     private volatile long heatSince;   // when the heat pause began, or the status last fell below SEVERE in it (elapsedRealtime): PackPolicy.COOL_MS
-    private int heatPauses;   // heat pauses in this run of the job (Job.heatPauses: Go on anyway first from PackPolicy.HOT_AGAIN_AT)
+    private int heatPauses;   // heat pauses in this run of the job (Job.heatPauses: Continue anyway first from PackPolicy.HOT_AGAIN_AT)
     private final Runnable heatRecheck = this::policy;   // the cool-down ends without a thermal change to call policy()
     // A step asked to hold is held only once its tool says so (HELD_LINE, pack_android.py: its worker group stopped, or the rewrite in this process waiting at
     // a progress line): until then it runs (a rewrite in this process up to its next progress line), and a tool that never holds (identify, pack) runs to
@@ -330,7 +330,7 @@ public final class PackService extends Service {
         // PEANUTS begin: the check runs the done job's shaders step again with --check and changes nothing of the job (checkKept)
         if (check) {
             stopReason = null;
-            heatOverride = !heatTrusted();   // the device's Go on anyway (#93), as a job's run takes it: with the pause in place, a phone whose SEVERE is not real never ran it
+            heatOverride = !heatTrusted();   // the device's Continue anyway (#93), as a job's run takes it: with the pause in place, a phone whose SEVERE is not real never ran it
             policy();   // the pause with that override: checkKept looks at it once, at its start
             final Job cj = j;
             checkJob = j;
@@ -364,7 +364,7 @@ public final class PackService extends Service {
             }
         }
         stopReason = null;
-        heatOverride = !heatTrusted();   // asked again for each run of the job, unless Go on anyway was tapped on this device before (PEANUTS, #93)
+        heatOverride = !heatTrusted();   // asked again for each run of the job, unless Continue anyway was tapped on this device before (PEANUTS, #93)
         heatPauses = 0;   // PEANUTS: counted per run of the job (#803)
         j.heatPauses(0);   // PEANUTS
         if (heatOverride) stepLog(j, "heat: Go on anyway was chosen on this device before, so SEVERE does not pause this run (critical or worse still does)");   // PEANUTS
@@ -504,15 +504,15 @@ public final class PackService extends Service {
 
     private String readings() { return PackPolicy.readings(batteryPct, charging, thermal, headroom()); }
 
-    // PEANUTS begin: Go on anyway, remembered for the device (#93). Some handhelds' thermal HAL reports SEVERE at ordinary build temperatures (a Retroid Pocket Duo at
-    // 58-77 °C), so every build paused, and the Peanuts build card has no Go on anyway of its own (the notification and the on-device panel do). Once the player has
+    // PEANUTS begin: Continue anyway, remembered for the device (#93). Some handhelds' thermal HAL reports SEVERE at ordinary build temperatures (a Retroid Pocket Duo at
+    // 58-77 °C), so every build paused, and the Peanuts build card has no Continue anyway of its own (the notification and the on-device panel do). Once the player has
     // overridden a heat pause, later runs start overridden; CRITICAL or worse still pauses (PackPolicy). heatTrusted() true: the device's SEVERE is believed (the default)
     private static final String HEAT_PREFS = "peanuts_heat", HEAT_GO_ON = "go_on_anyway";
     private boolean heatTrusted() { return !getSharedPreferences(HEAT_PREFS, MODE_PRIVATE).getBoolean(HEAT_GO_ON, false); }
     private void heatTrusted(boolean trusted) { getSharedPreferences(HEAT_PREFS, MODE_PRIVATE).edit().putBoolean(HEAT_GO_ON, !trusted).apply(); }
     // PEANUTS end
 
-    /** The automatic pause (PackPolicy): below 20 % on battery, or SEVERE heat (until LIGHT, or MODERATE after the cool-down: PEANUTS #803) unless Go on anyway lifted it */
+    /** The automatic pause (PackPolicy): below 20 % on battery, or SEVERE heat (until LIGHT, or MODERATE after the cool-down: PEANUTS #803) unless Continue anyway lifted it */
     private void policy() {
         boolean hot = "thermal".equals(autoReason);   // PEANUTS
         String r = PackPolicy.reason(batteryPct, charging, thermal, autoReason, heatOverride, hot ? SystemClock.elapsedRealtime() - heatSince : 0);   // PEANUTS: the cool-down
@@ -565,7 +565,7 @@ public final class PackService extends Service {
     // PEANUTS begin: the heat pause holds the step in hand (#803). The tool reads PN_HOLD_FILE (pack_android.py held()): while the file is there the rewrite's
     // worker processes are stopped (SIGSTOP, SIGCONT when it goes) or the rewrite in this process waits at its next progress line, so the step goes on from
     // where it was. A tool that cannot hold (the identify and pack steps, seconds long) finishes its step, and the job waits before the next one
-    // (waitWhileAuto). job.json says paused meanwhile: the card and the notification show the pause and Go on anyway, and the build's watchdog takes it for
+    // (waitWhileAuto). job.json says paused meanwhile: the card and the notification show the pause and Continue anyway, and the build's watchdog takes it for
     // a pause, not a hang (Prepare)
     private File holdFile() { return new File(getNoBackupFilesDir(), "pack-hold"); }
 
@@ -1138,7 +1138,7 @@ public final class PackService extends Service {
         synchronized (lock) {
             String r;
             while ((r = autoReason) != null && stopReason == null) {
-                if (!r.equals(shown)) {   // the card and the notification: why, the readings, and whether Go on anyway applies
+                if (!r.equals(shown)) {   // the card and the notification: why, the readings, and whether Continue anyway applies
                     shown = r;
                     j.state("paused", r, null);
                     j.reasonDetail(PackPolicy.plainReadings(batteryPct, charging, thermal), PackPolicy.canOverride(r, thermal));   // PEANUTS: build text in the player's words (0.1.8)
@@ -1960,15 +1960,15 @@ public final class PackService extends Service {
         Notification.Action pauseAction = new Notification.Action.Builder(null, "Pause",
                 PendingIntent.getService(this, 1, pause, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
         if (waiting) {
-            String why = PrepareText.capital(Job.reasonText(j.reason())) + "." + (j.reasonDetail().isEmpty() ? "" : "\n" + PrepareText.capital(j.reasonDetail()) + ".");   // PEANUTS: build text in the player's words (0.1.8)
-            boolean again = j.canGoOn() && j.hotAgain();   // PEANUTS: repeated heat pauses: Go on anyway first, and why (#803)
+            String why = (j.reason().equals("thermal") ? PackPolicy.HEAT_PAUSED : PrepareText.capital(Job.reasonText(j.reason())) + ".") + (j.reasonDetail().isEmpty() ? "" : "\n" + PrepareText.capital(j.reasonDetail()) + ".");   // PEANUTS: build text in the player's words (0.1.8)
+            boolean again = j.canGoOn() && j.hotAgain();   // PEANUTS: repeated heat pauses: Continue anyway first, and why (#803)
             if (again) why += "\n" + PackPolicy.HOT_AGAIN;   // PEANUTS
-            b.setContentText(again ? PackPolicy.HOT_AGAIN : PrepareText.capital(Job.reasonText(j.reason())) + ".").setStyle(new Notification.BigTextStyle().bigText(j.stepText() + ", " + pct + " %\n" + why))   // PEANUTS: again
-                    .setSubText("Step " + (i + 1) + " of " + Job.STEPS.length + ", " + pct + " %").setOngoing(true);   // PEANUTS: the Pause action after Go on anyway when it comes first
+            b.setContentText(again ? PackPolicy.HOT_AGAIN : j.reason().equals("thermal") ? PackPolicy.HEAT_PAUSED : PrepareText.capital(Job.reasonText(j.reason())) + ".").setStyle(new Notification.BigTextStyle().bigText(j.stepText() + ", " + pct + " %\n" + why))   // PEANUTS: again
+                    .setSubText("Step " + (i + 1) + " of " + Job.STEPS.length + ", " + pct + " %").setOngoing(true);   // PEANUTS: the Pause action after Continue anyway when it comes first
             Notification.Action goOnAction = null;   // PEANUTS
             if (j.canGoOn()) {
                 Intent goOn = new Intent(this, PackService.class).setAction(ACTION_GO_ON).putExtra(EXTRA_FROM, "notification");
-                goOnAction = new Notification.Action.Builder(null, "Go on anyway",   // PEANUTS: goOnAction
+                goOnAction = new Notification.Action.Builder(null, "Continue anyway",   // PEANUTS: goOnAction
                         PendingIntent.getService(this, 3, goOn, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
             }
             // PEANUTS begin: #803
@@ -1983,7 +1983,7 @@ public final class PackService extends Service {
             else b.setProgress(100, pct, false);
             b.setContentText(j.stepText() + j.quietText()).setSubText("Step " + (i + 1) + " of " + Job.STEPS.length + ", " + pct + " %").setOngoing(true).addAction(pauseAction);   // PEANUTS: build text in the player's words (0.1.8)
         } else {
-            String why = state.equals("failed") ? j.failureSummary() : "Paused: " + Job.reasonText(j.reason()) + ".";
+            String why = state.equals("failed") ? j.failureSummary() : Job.pausedHead(j.reason());
             b.setContentText(j.stepText() + ", " + pct + " %").setStyle(new Notification.BigTextStyle().bigText(j.stepText() + ", " + pct + " %\n" + why)).setOngoing(false);
             Intent resume = new Intent(this, PackService.class).setAction(ACTION_START).putExtra(EXTRA_JOB, j.file.getPath());
             b.addAction(new Notification.Action.Builder(null, state.equals("failed") ? "Retry" : "Resume",

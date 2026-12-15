@@ -192,7 +192,7 @@ public final class BuildQueueJvmTest {
         BuildQueue.Item s = last.get(a.id);
         check(s.stopped(), "stopped after " + BuildQueue.MAX_TRIES + " starts");
         same(BuildListener.OTHER, s.code, "its code");
-        check(s.message.contains("ended " + BuildQueue.MAX_TRIES + " times"), "it says why: " + s.message);
+        check(s.message.contains("closed " + BuildQueue.MAX_TRIES + " times"), "it says why: " + s.message);
         same(b.id, last.next().id, "the queue goes on with the next");
         same("1 of 2", last.placeText(s), "it keeps its place in the batch");
         check(!new BuildQueue(f).get(b.id).cut, "the mark is not in the file: a queue read again marks only what still ran");   // PEANUTS: #348

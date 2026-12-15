@@ -2,7 +2,7 @@ package dev.nxnative.android;
 
 /**
  * PackPolicy on the JVM: each argument line "<battery %> <charging 0|1> <thermal status> <was: - | battery | thermal> <override 0|1>" prints the reason
- * (or "-"), then whether Go on anyway applies at that status, then the readings for headroom 0.5. Run by dm/tools/tests/test_android_packpolicy.py.
+ * (or "-"), then whether Continue anyway applies at that status, then the readings for headroom 0.5. Run by dm/tools/tests/test_android_packpolicy.py.
  * PEANUTS (#803): an optional sixth field is how long the heat pause has lasted in ms (without it, the five-argument rule: no cool-down known); a line
  * "stops <step>" prints whether a heat pause stops that step's tool (PackPolicy.heatStops) instead of holding it; "restart <state> [reason]" whether a sticky restart
  * runs the job again (PackPolicy.resumesAfterRestart).

@@ -38,7 +38,7 @@ import java.util.Map;
  * (SettingsPage.onBack). Two tabs, L1 / R1 between them:
  * <ul>
  * <li>Now: the game that builds, its steps with their times and the one it is in turning, its percent and the time left (BuildTime, from this device's
- *     builds), why the queue waits (heat, the battery, a game that runs), Pause, Stop, Go on anyway; then Up next: each waiting game with its place and
+ *     builds), why the queue waits (heat, the battery, a game that runs), Pause, Stop, Continue anyway; then Up next: each waiting game with its place and
  *     time, and A (or a tap) on one for Build next, Move up, Move down, Remove from queue and its game page; Build all and Stop all.</li>
  * <li>History: the builds that ended on this device (BuildHistory), by day, each ready one with its time and each stopped one with why in words and what
  *     helps (Retry or Resume, Free up space, Import again with DLC, Try anyway, Share build log, Dismiss).</li>
@@ -301,7 +301,11 @@ public final class BuildsPage {
         if (n == null && waiting.isEmpty()) {
             LinearLayout e = card(a);
             e.addView(PUi.text(a, "Nothing builds now", 16, R.color.bn_text, 700));
-            PUi.add(e, PUi.small(a, "A game's page builds it, and Build all builds every game that needs it, one after the other. History shows the builds that ended."), 4);
+            android.text.SpannableStringBuilder none = new android.text.SpannableStringBuilder("To build an individual game, open its page. To build all games that need a build, tap ");
+            int bold = none.length();
+            none.append("Build all").setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), bold, none.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            none.append(". History shows the builds that ended.");
+            PUi.add(e, PUi.small(a, none), 4);
             Button all = PUi.button(a, "Build all…", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> Library.buildAll(a)));
             PUi.add(e, all, 12, PUi.wrap());
             keyed.add(all);
@@ -324,7 +328,7 @@ public final class BuildsPage {
         col.addView(name);
         BuildQueue.Item it = n.mods ? null : q.get(n.id);
         String place = it == null ? "" : q.placeText(it);
-        String sub = n.mods ? "Made in Mods & Cheats, apart from the game's own build" : (place.isEmpty() ? "Building" : place) + (n.companion ? ", the companion installs after it" : "");
+        String sub = n.mods ? "Made in Mods & Cheats, separate from the game's build" : (place.isEmpty() ? "Building" : place) + (n.companion ? ", the companion installs after the build" : "");
         col.addView(PUi.small(a, sub));
         top.addView(col, PUi.weight());
         card.addView(top);
@@ -348,7 +352,7 @@ public final class BuildsPage {
         } else PUi.add(card, PUi.small(a, n.detail), 8);
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        Button pause = n.mods ? null : PUi.button(a, "Pause", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toasts.makeText(a, "The build stops now. Resume goes on where it stopped.", Toast.LENGTH_LONG).show(); }));
+        Button pause = n.mods ? null : PUi.button(a, "Pause", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toasts.makeText(a, "The build stops now. Tap Resume to continue where it stopped.", Toast.LENGTH_LONG).show(); }));
         Button stop = PUi.button(a, "Stop", pause == null ? PUi.Kind.TONAL : PUi.Kind.SOFT, v -> stopAsk(a, n));
         if (pause != null) { buttons.addView(pause, PUi.wrap()); keyed.add(pause); }
         LinearLayout.LayoutParams sl = PUi.wrap();
@@ -356,7 +360,7 @@ public final class BuildsPage {
         buttons.addView(stop, sl);
         keyed.add(stop);
         PUi.add(card, buttons, 14);
-        Button goOn = PUi.button(a, "Go on anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); v.setVisibility(View.GONE); });
+        Button goOn = PUi.button(a, "Continue anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); v.setVisibility(View.GONE); });
         goOn.setVisibility(View.GONE);
         nowGoOn = goOn;
         PUi.add(card, goOn, 10, PUi.wrap());
@@ -428,13 +432,13 @@ public final class BuildsPage {
             else t.setText("");
         }
         boolean hot = BuildPipeline.goOnOffered(n.titleId);
-        String paused = hot ? "Waiting: the phone is hot. It goes on from where it stopped when it has cooled down. If it does not feel hot, tap Go on anyway." : null;
+        String paused = hot ? "Paused because your phone is too hot. The build will continue when it cools down. If your phone doesn't feel hot, tap Continue anyway." : null;
         if (nowWait != null) { nowWait.setText(paused); nowWait.setVisibility(paused == null ? View.GONE : View.VISIBLE); }
         if (nowGoOn != null) nowGoOn.setVisibility(hot ? View.VISIBLE : View.GONE);
     }
 
     private static void stopAsk(Activity a, BuildSteps.Now n) {
-        PUi.confirmDanger(a, "Stop the build?", "The build of " + n.name + " stops. What it made so far is kept, and the next build goes on from there.", "Stop", () -> {
+        PUi.confirmDanger(a, "Stop the build?", "The build for " + n.name + " will stop. Your progress is saved automatically, so you can resume where it left off.", "Stop", () -> {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
             if (n.mods) ModBuildPipeline.cancel(a); else BuildPipeline.cancel(a);
         });
@@ -444,7 +448,7 @@ public final class BuildsPage {
     private static void paused(Activity a, LinearLayout c, BuildQueue.Item first) {
         LinearLayout card = card(a);
         card.addView(PUi.text(a, "The build queue is paused", 16, R.color.bn_text, 700));
-        PUi.add(card, PUi.small(a, "Resume goes on with " + first.name() + ", where it stopped."), 4);
+        PUi.add(card, PUi.small(a, "Tap Resume to continue building, starting with " + first.name() + "."), 4);
         LinearLayout b = PUi.row(a);
         Button go = PUi.button(a, "Resume", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.release(a); });
         b.addView(go, PUi.wrap());
@@ -457,22 +461,22 @@ public final class BuildsPage {
         keyed.add(stop);
         rowOf.put("now", go);
         PUi.add(c, card, 14);
-        explain(card, () -> show(a, start("paused", "pause", "The build queue is paused", "Nothing starts until Resume. " + first.name() + " goes on first, where it stopped.", null),
+        explain(card, () -> show(a, start("paused", "pause", "The build queue is paused", "Tap Resume to continue building, starting with " + first.name() + ".", null),
                 keys(new String[] {"A", "Resume"}, new String[] {"B", "Home"})));
     }
 
-    /** The queue waits before its next game: why, in words, and that it goes on by itself (Go on anyway for heat) */
+    /** The queue waits before its next game: why, in words, and that it goes on by itself (Continue anyway for heat) */
     private static void waits(Activity a, LinearLayout c, BuildQueue.Item next) {
         String w = BuildPipeline.waitReason();
         LinearLayout card = card(a);
         card.addView(PUi.text(a, BuildQueue.WAIT_HEAT.equals(w) ? "Waiting: the phone is hot" : BuildQueue.WAIT_BATTERY.equals(w) ? "Waiting: the battery is low"
                 : BuildQueue.WAIT_GAME.equals(w) ? "Waiting: a game is running" : BuildQueue.WAIT_CHARGER.equals(w) ? "Waiting for the charger"
-                : BuildQueue.WAIT_NIGHT.equals(w) ? "Waiting for the night" : "Waiting", 16, R.color.bn_text, 700));
+                : BuildQueue.WAIT_NIGHT.equals(w) ? "Waiting until " + BuildQueue.NIGHT_FROM + ":00" : "Waiting", 16, R.color.bn_text, 700));
         PUi.add(card, PUi.small(a, BuildQueue.waitText(w)), 4);
         PUi.add(card, PUi.small(a, next.name() + " builds next."), 4);
         View first;
         if (BuildQueue.WAIT_HEAT.equals(w)) {
-            Button go = PUi.button(a, "Go on anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); });
+            Button go = PUi.button(a, "Continue anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); });
             PUi.add(card, go, 12, PUi.wrap());
             keyed.add(go);
             first = go;
@@ -533,8 +537,9 @@ public final class BuildsPage {
             PUi.add(card, r, k == 0 ? 8 : 2);
             String before = k == 0 ? (n != null ? n.name : null) : waiting.get(k - 1).name();
             long t = each.get(k);
-            explain(r, () -> show(a, start("queue:" + i.id, "hourglass", i.name(), (before == null ? "It builds first." : "It builds after " + before + ".") + " It takes "
-                    + BuildTime.about(t).toLowerCase(Locale.ROOT) + ". Build next puts it right after the game that builds now.", place.isEmpty() ? null : "Queued, " + place),
+            String next = k == 0 ? "" : " Tap Build next to move it to the front of the queue.";
+            explain(r, () -> show(a, start("queue:" + i.id, "hourglass", i.name(), (before == null ? "This game is first in the queue" : "This game is queued after " + before) + " and takes "
+                    + BuildTime.about(t).toLowerCase(Locale.ROOT) + " to build." + next, place.isEmpty() ? null : "Queued, " + place),
                     keys(new String[] {"A", "Build next, move or remove"}, new String[] {"Y", "Remove from queue"}, new String[] {"B", "Home"}, new String[] {"L", ""}, new String[] {"R", "Tabs"})));
         }
         LinearLayout foot = PUi.row(a);
@@ -580,7 +585,7 @@ public final class BuildsPage {
     }
 
     private static void removeAsk(Activity a, BuildQueue.Item i) {
-        PUi.confirmDanger(a, "Remove from the queue?", i.name() + " leaves the build queue and is not built. Its files do not change, and Build adds it again.", "Remove", () -> {
+        PUi.confirmDanger(a, "Remove from the queue?", i.name() + " will be removed from the queue. Its files won't change. To add it again, tap Build on its page.", "Remove", () -> {
             boolean ok = BuildPipeline.remove(a, i.id);
             Haptics.play(a.getWindow().getDecorView(), ok ? Haptics.Word.CLICK : Haptics.Word.REJECT);
             if (!ok) Toasts.makeText(a, i.name() + " is being built now.", Toast.LENGTH_LONG).show();
@@ -592,8 +597,8 @@ public final class BuildsPage {
         BuildQueue.Item r = q.running();
         List<BuildQueue.Item> w = q.waiting();
         String now = r != null ? "The build of " + r.name() + " stops, and " : "";
-        String rest = w.size() == 1 ? w.get(0).name() + " leaves the queue." : w.size() + " waiting games leave the queue.";
-        PUi.confirmDanger(a, "Stop the build queue?", now + rest + " What is built so far is kept, and Build adds a game again.", "Stop all", () -> {
+        String rest = w.size() == 1 ? w.get(0).name() + " will be removed from the queue." : w.size() + " waiting games will be removed from the queue.";
+        PUi.confirmDanger(a, "Stop the build queue?", now + rest + " What is built so far is kept. To add a game again, tap Build on its page.", "Stop all", () -> {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
             BuildPipeline.cancelAll(a);
         });
@@ -613,7 +618,7 @@ public final class BuildsPage {
         if (list.isEmpty()) {
             LinearLayout e = card(a);
             e.addView(PUi.text(a, "No builds yet", 16, R.color.bn_text, 700));
-            PUi.add(e, PUi.small(a, "The builds that end on this device show here: how long each one took, and why one stopped and what helps."), 4);
+            PUi.add(e, PUi.small(a, "Your build history will appear here, including build times, reasons for interrupted builds, and suggestions for resolving issues."), 4);
             e.setFocusable(true);
             keyed.add(e);
             PUi.add(c, e, 14);
@@ -756,8 +761,8 @@ public final class BuildsPage {
                 else if (nup && GameSheet.dlcFound(t))
                     main.add(PUi.button(a, "Import again with DLC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null))));
                 else if (!inArea) main.add(PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));
-                main.add(PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "This builds " + t.name + " without the shaders that come with its DLC. "
-                        + "The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. "
+                main.add(PUi.button(a, "Try anyway", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "Try anyway?", "This builds " + t.name + " without the shaders that belong to its DLC. "
+                        + "The base game runs, but what the DLC adds is drawn without them. Import again with DLC adds them later. "
                         + "Your game files and saves do not change.", "Try anyway", () -> lib.tryAnyway(t))));
                 break;
             case BuildListener.NO_KIT:   // the build card's buttons: the stop's notification opens this page
@@ -854,7 +859,7 @@ public final class BuildsPage {
         String left = BuildTime.leftWords(n.left);
         BottomScreen.Explain e = start("running", "build", n.mods ? n.name + " with mods" : n.name, n.mods ? n.detail
                 : step + (n.stagePercent >= 0 ? ", " + n.stagePercent + " % of this step" : "") + ". " + (left.isEmpty() ? "" : left + ". ")
-                + "Before each game the queue waits while the phone is hot, the battery is low or a game runs. It goes on with the screens off.", n.percent + " %");
+                + "Builds will pause between games if your phone is too hot, the battery is low, or you're currently playing a game. Builds will continue if the screen is off or if you leave the app.", n.percent + " %");
         show(a, e, keys(new String[] {"A", "Game page"}, new String[] {"Y", "Stop"}, new String[] {"B", "Home"}, new String[] {"L", ""}, new String[] {"R", "Tabs"}));
     }
 

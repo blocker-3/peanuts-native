@@ -106,9 +106,9 @@ final class BuildSteps {
         String first = message == null ? "" : message.split("\n")[0].trim();
         if (code == null) code = "";
         switch (code) {
-            case BuildListener.CANCELLED: return first.startsWith("Paused") ? first : "Stopped by you. What it made so far is kept.";
-            case BuildListener.OUT_OF_SPACE: return first.isEmpty() ? "Not enough space. What it made so far is kept." : first;
-            case BuildListener.ADDON_MISSING: return first.isEmpty() ? "Its shaders need DLC that was not imported." : first;
+            case BuildListener.CANCELLED: return first.startsWith("Paused") ? first : "Stopped by you. Your progress is saved automatically, so you can resume where it left off.";
+            case BuildListener.OUT_OF_SPACE: return first.isEmpty() ? "Not enough space. Your progress is saved automatically, so you can resume where it left off." : first;
+            case BuildListener.ADDON_MISSING: return first.isEmpty() ? "The game's shaders need DLC that was not imported." : first;
             case BuildListener.FILE_MISSING: return first.isEmpty() ? "A game file is no longer where it was found." : first;
             case BuildListener.WRONG_VERSION: return first.isEmpty() ? "This game version is untested." : first;
             default: return first.isEmpty() ? "The build stopped." : first;

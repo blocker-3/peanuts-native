@@ -226,16 +226,16 @@ class Logic(unittest.TestCase):
         other = self.root / 'gone-dlc'
         p = self.plan(f['game_nup'], 500 * MB, None, [d, other], 'u,0100152000022800,262144,-', 'd,0100152000023001,0,-',
                       'b,0100152000022000,0,' + str(d / 'deleted.nsp'), 'u,0100152000022800,196608,' + str(f['up3_nsp']))
-        self.assertEqual(p['missing'], 'Import again makes the .nup from your game files, and not all of them were found. Missing: the base game\'s file (an .nsp, .nsz, .xci or .xcz '
-                         'file); an update as new as the one the .nup has (v4; up3.nsp is v3); 1 of the DLC the .nup has (0100152000023001). Looked in '
-                         f'{d}, {other}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, '
+        self.assertEqual(p['missing'], 'Import again could not find all your game files. Missing: the base game\'s file (an .nsp, .nsz, .xci or .xcz '
+                         'file); an update as new as the one the .nup has (v4; up3.nsp is v3); 1 of the DLC the .nup has (0100152000023001). Searched in '
+                         f'{d}, {other} (up to two folders deep) and among the files added on the game page. Put the files back, or set their folders in Settings › Library, '
                          'then tap Import again. Nothing was changed.')
         self.assertEqual(p['update'], 'null', 'an older update is not taken: the game would go back a version')
 
     def test_the_nup_s_update_must_be_found(self):
         d, f = self.files('noup', game_nup=1, base_nsp=1)
         p = self.plan(f['game_nup'], 500 * MB, None, [], 'u,0100152000022800,262144,-', 'b,0100152000022000,0,' + str(f['base_nsp']))
-        self.assertIn('Missing: the update the .nup has (v4). Looked in no folder (none is set in Settings › Library), two folders deep', p['missing'])
+        self.assertIn('Missing: the update the .nup has (v4). Searched in no folder (none is set in Settings › Library) and among the files added on the game page', p['missing'])
 
     def test_a_file_named_for_its_title_only_counts_as_found(self):   # no importer probe: the version is 0, the file is taken
         d, f = self.files('unknown', game_nup=1, base_nsp=1, up_nsp=1)
@@ -248,15 +248,15 @@ class Logic(unittest.TestCase):
                  'u,0100152000022800,262144,' + str(f['up4_nsp']), 'u,0100152000022800,196608,' + str(f['up3_nsp']), 'd,0100152000023001,0,' + str(f['dlc1_nsp'])]
         p = self.plan(f['game_nup'], 500 * MB, '-;0:0100152000023001,0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['dlc'], p['take']), ('null', 'null', '', '0:0100152000023001,0100152000023002'), 'no update, no DLC: neither is missing')
-        self.assertIn('Left out, as you chose on the game page: the update the .nup has (v4), 2 of the DLC the .nup has.||Found: the base game (base.nsp), no update, no DLC.', p['confirm'])
+        self.assertIn('Not included, as you chose on the game page: the update the .nup has (v4), 2 of the DLC the .nup has.||Found: the base game (base.nsp), no update, no DLC.', p['confirm'])
         p = self.plan(f['game_nup'], 500 * MB, '-;196608:0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['dlc'], p['take']), ('null', 'up3.nsp 196608', 'dlc1.nsp', '196608:0100152000023002'), 'the older update that was picked')
-        self.assertIn('Left out, as you chose on the game page: the update the .nup has (v4), 1 of the DLC the .nup has.||', p['confirm'])
+        self.assertIn('Not included, as you chose on the game page: the update the .nup has (v4), 1 of the DLC the .nup has.||', p['confirm'])
         p = self.plan(f['game_nup'], 500 * MB, '-;131072:', [d], *parts)
         self.assertIn('Missing: the update picked on the game page (v2); 1 of the DLC the .nup has (0100152000023002).', p['missing'])
         p = self.plan(f['game_nup'], 500 * MB, '-;-1:0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['take']), ('null', 'up4.nsp 262144', '262144:0100152000023002'), 'no update picked: the newest found, and only it')
-        self.assertIn('Left out, as you chose on the game page: 1 of the DLC the .nup has.', p['confirm'])
+        self.assertIn('Not included, as you chose on the game page: 1 of the DLC the .nup has.', p['confirm'])
 
     def test_one_file_with_everything(self):   # a repack: the game, its update and its DLC in one file
         d, f = self.files('one', game_nup=1, all_nsp=9)

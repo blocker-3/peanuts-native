@@ -95,6 +95,9 @@ public final class LogChoiceJvmTest {
         String space = line("2026-11-21 14:00:00", "[start] build of Game (0100000000010000)") + line("2026-11-21 14:01:00", "progress import 10 %: Reading base (60 s)")
                 + line("2026-11-21 14:02:00", "[end] failed (out_of_space): No space left on the device. (after 2 min 0 s)");
         eq("Ran out of space while importing the game files today at 14:02 after 2 min", LogChoice.buildLine(space, false, now, Z), "out of space at the import");
+        String heat = line("2026-11-21 14:00:00", "[start] build of Game (0100000000010000)") + line("2026-11-21 14:30:00", "progress prepare 80 %: Paused because your phone is too hot. The build will continue when it cools down. If your phone doesn't feel hot, tap Continue anyway. Making shaders for this phone: 1,234 of 22,852 (1800 s)")
+                + line("2026-11-21 14:40:00", "[end] failed (stalled): The build stopped. (after 40 min 0 s)");
+        eq("Stopped responding while making shaders for this phone today at 14:40 after 40 min", LogChoice.buildLine(heat, false, now, Z), "the step read past a heat pause's three sentences");
         String paused = line("2026-11-21 14:00:00", "[start] build of Game (0100000000010000)") + line("2026-11-21 14:30:00", "progress prepare 80 %: Paused: too warm. Translating shaders: 5 of 9 (1800 s)")
                 + line("2026-11-21 14:40:00", "[end] failed (stalled): The build stopped. (after 40 min 0 s)");
         eq("Stopped responding while making shaders for this phone today at 14:40 after 40 min", LogChoice.buildLine(paused, false, now, Z), "stalled, from a paused progress line");

@@ -127,6 +127,12 @@ public final class LogChoice {
 
     // ---- A build ----
 
+    /** Whether a progress line's words begin with a step's (Prepare.STEP_TEXT, the words before 0.1.8, the checking and the finishing lines) */
+    private static boolean isStepWords(String d) {
+        for (int i = 0; i < STEP_TEXT.length; i++) if (d.startsWith(STEP_TEXT[i]) || d.startsWith(OLD_STEP_TEXT[i])) return true;
+        return d.startsWith("Checking ") || d.startsWith("Finishing graphics setup") || d.startsWith("Completing graphics setup");
+    }
+
     /** A step of the job (Job.STEPS) as a sentence names it; null for none */
     static String stepWords(String step) {
         for (int i = 0; i < STEPS.length; i++) if (STEPS[i].equals(step)) return STEP_WORDS[i];
@@ -146,7 +152,11 @@ public final class LogChoice {
         }
         String d = detail == null ? "" : detail;
         if (d.startsWith("Trying anyway: ")) d = d.substring(15);
-        if (d.startsWith("Paused: ")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
+        if (d.startsWith("Paused: ") || d.startsWith("Paused because ")) {   // the pause's sentences (a heat pause has three), then the step's words
+            int dot = d.indexOf(". ");
+            d = dot < 0 ? "" : d.substring(dot + 2);
+            while (!d.isEmpty() && !isStepWords(d) && (dot = d.indexOf(". ")) >= 0) d = d.substring(dot + 2);
+        }
         for (int i = 0; i < STEP_TEXT.length; i++) if (d.startsWith(STEP_TEXT[i]) || d.startsWith(OLD_STEP_TEXT[i])) return STEP_WORDS[i];
         if (d.startsWith("Checking ")) return STEP_WORDS[0];
         if (d.startsWith("Finishing graphics setup") || d.startsWith("Completing graphics setup")) return "finishing graphics setup";   // "Completing": logs before 0.1.8

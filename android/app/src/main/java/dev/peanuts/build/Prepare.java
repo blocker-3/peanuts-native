@@ -162,7 +162,7 @@ final class Prepare {
             if (!consent && !had) {
                 String detail = Upstream.str(Upstream.get(r, "detail"));
                 throw new BuildListener.Failure(UNTESTED + "\n" + error + (detail.isEmpty() ? "" : "\n" + detail)
-                        + "\nBuild anyway may make a game that does not start or crashes, and its first build looks at every shader.",
+                        + "\nBuild anyway may make a game that does not start or that crashes. The first build also checks every shader.",
                         BuildListener.WRONG_VERSION);
             }
             log("prepare: untested version (" + error + "), building anyway (the player chose Build anyway)");
@@ -192,7 +192,7 @@ final class Prepare {
             boolean same = Upstream.jobDump(existing).getPath().equals(dumpR.getPath()) && Upstream.jobVersion(existing) == version;
             if (destination != null && !destination.equals(Upstream.jobPack(existing))) {
                 if (same && !s.equals("done") && !s.isEmpty())
-                    throw new BuildListener.Failure("This game has an unfinished build in another folder. To go on with it, pick that folder as the game's "
+                    throw new BuildListener.Failure("This game has an unfinished build in another folder. To continue it, pick that folder as the game's "
                             + "Build destination, then tap Build.\n" + Upstream.jobPack(existing), BuildListener.OTHER);
                 same = false;
             }
@@ -365,7 +365,7 @@ final class Prepare {
             }
             BuildPipeline.prepareStage(si, done, total);   // the Builds page's steps, and their times for BuildHistory
             int pct = weigh(o, si, state);   // the build's percent by time (BuildPercent); a state from before this run holds it
-            BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Go on anyway (#803)
+            BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Continue anyway (#803)
             if (state.equals("paused")) {
                 // the pause of the run before (its "updated" older than this start): the packer has not taken the job yet. A queue would take it for a pause
                 // of this run and hold all its games; after 30 s it counts, as before
@@ -373,11 +373,11 @@ final class Prepare {
                 if (before) { p.on(pct, STEP_TEXT[si]); continue; }
                 if (stops(reason)) {
                     log("prepare: the job paused at " + step + " (" + reason + ")");
-                    throw new BuildListener.Failure(pausedText(reason) + " Tap Resume on the game's card to go on.", BuildListener.CANCELLED);
+                    throw new BuildListener.Failure(pausedText(reason) + " Tap Resume on the game's card to continue.", BuildListener.CANCELLED);
                 }
                 p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage));   // a heat pause's words by how often it paused (#803)
                 // a heat or battery pause is not a stall while the packer holds the job; one whose packer went, or runs nothing, ends as a packer that ended
-                // (BuildWatch.Watch.paused): the card says to start again instead of "goes on when it has cooled down" for good
+                // (BuildWatch.Watch.paused): the card says to start again instead of "The build will continue when it cools down" for good
                 if (packerHolds()) lastChange = SystemClock.elapsedRealtime();
                 w.paused(SystemClock.uptimeMillis(), packerHolds());
                 watch(w, file, step, stage, startedAt, false);
@@ -386,7 +386,7 @@ final class Prepare {
             p.on(pct, stepText(si, done, total, stage));
             watch(w, file, step, stage, startedAt, false);
         }
-        throw new BuildListener.Failure("Build cancelled. What it made so far is kept. Tap Resume on the game's card to go on.", BuildListener.CANCELLED);
+        throw new BuildListener.Failure("Build cancelled. Your progress is saved automatically, so you can resume where it left off. Tap Resume on the game's card to continue.", BuildListener.CANCELLED);
     }
 
     /**
@@ -589,7 +589,7 @@ final class Prepare {
             }
             BuildPipeline.prepareStage(si, done, total);   // the Builds page's steps, and their times for BuildHistory
             int pct = weigh(o, si, state);   // the build's percent by time (BuildPercent); a state from before this run holds it
-            BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Go on anyway (#803)
+            BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Continue anyway (#803)
             if (state.equals("paused")) {
                 if (stops(reason)) throw new BuildListener.Failure(pausedText(reason) + " " + MODS_AGAIN, BuildListener.CANCELLED);
                 p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage));   // #803
@@ -664,31 +664,36 @@ final class Prepare {
 
     /** A pause that ends the build, as the card's first sentence: "You paused the build.", "Paused: the app was updated, so the shaders are made again." */
     private static String pausedText(String r) {
-        return r.equals("user") ? "You paused the build." : "Paused: " + reasonText(r) + ".";
+        return r.equals("user") ? "You paused the build." : pausedHead(r);
     }
 
-    /** From this many heat pauses in one run of the job (job.json "heat_pauses", PackService) the card puts Go on anyway first: PackPolicy.HOT_AGAIN_AT (#803) */
+    /** A heat pause says it in one sentence pair (the Builds page's words); the others as "Paused: " and their reason */
+    private static final String HEAT_PAUSED = "Paused because your phone is too hot. The build will continue when it cools down.";
+
+    private static String pausedHead(String r) { return r.equals("thermal") ? HEAT_PAUSED : "Paused: " + reasonText(r) + "."; }
+
+    /** From this many heat pauses in one run of the job (job.json "heat_pauses", PackService) the card puts Continue anyway first: PackPolicy.HOT_AGAIN_AT (#803) */
     static final int HOT_AGAIN_AT = 2;
     /** The card's words then, as the packer's (PackPolicy.HOT_AGAIN) */
-    static final String HOT_AGAIN = "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.";
+    static final String HOT_AGAIN = "Your phone keeps getting hot, and building while charging can make it hotter. Tap Continue anyway to build without cooling pauses.";
 
-    /** Whether job.json says the packer waits in a heat pause that Go on anyway lifts (PackPolicy.canOverride: not at CRITICAL or worse) */
+    /** Whether job.json says the packer waits in a heat pause that Continue anyway lifts (PackPolicy.canOverride: not at CRITICAL or worse) */
     static boolean goOn(String state, String reason, JSONObject o) { return state.equals("paused") && reason.equals("thermal") && o.optBoolean("go_on"); }
 
-    /** A pause the build waits out, as the card's first sentence(s): a heat pause offers Go on anyway (the card's button), and says why once it keeps coming back */
+    /** A pause the build waits out, as the card's first sentence(s): a heat pause offers Continue anyway (the card's button), and says why once it keeps coming back */
     static String pausedLine(String reason, JSONObject o) {
-        String s = "Paused: " + reasonText(reason) + ".";
+        String s = pausedHead(reason);
         if (!goOn("paused", reason, o)) return s;
-        return s + (o.optInt("heat_pauses") >= HOT_AGAIN_AT ? " " + HOT_AGAIN : " If the phone does not feel hot, tap Go on anyway.");
+        return s + (o.optInt("heat_pauses") >= HOT_AGAIN_AT ? " " + HOT_AGAIN : " If your phone doesn't feel hot, tap Continue anyway.");
     }
 
     private static String reasonText(String r) {
         switch (r) {
-            case HUNG: return "it made no progress, so it was stopped";
-            case ENDED: return "its process ended and was not started again";
+            case HUNG: return "the build made no progress, so it was stopped";
+            case ENDED: return "the build's process ended and did not restart";
             case "user": return "you paused the build";
-            case "battery": return "the battery is below 20 %. Plug in the charger to go on";
-            case "thermal": return "the phone is too hot. It goes on from where it stopped when it has cooled down";   // the rest by pausedLine (#803)
+            case "battery": return "the battery is below 20 %. Plug in the charger to continue";
+            case "thermal": return "the phone is too hot. The build will continue when it cools down";   // the rest by pausedLine (#803)
             case "timeout": return "Android allows only so much background work a day";
             case "refused": return "Android did not let it start in the background";
             case "apk": return "the app was updated, so the shaders are made again";
@@ -757,7 +762,7 @@ final class Prepare {
         if (w.cpuDue(now)) w.cpu(now, BuildWatch.cpuTicks(PROC, packName()), TICKS);
         int v = w.verdict(now, l != null && l.alive, l == null ? 0 : l.gone);
         if (v == BuildWatch.NONE) return;
-        String what = mods ? "The build with mods" : "The build", goOn = mods ? MODS_AGAIN : "Tap Resume on the game's card to go on.";
+        String what = mods ? "The build with mods" : "The build", goOn = mods ? MODS_AGAIN : "Tap Resume on the game's card to continue.";
         String at = step + (stage.isEmpty() ? "" : " (" + stage + ")");
         if (v == BuildWatch.GONE) {
             int endReason = packerEnd(startedAt);
@@ -766,14 +771,14 @@ final class Prepare {
             endPacker(file, ENDED, null, false);
             String words = BuildWatch.endWords(endReason);
             throw new BuildListener.Failure(what + " stopped because its process ended" + (words.isEmpty() ? "" : " (" + words + ")") + " and Android did not start it again. "
-                    + "What it made so far is kept. " + goOn, BuildListener.STALLED);
+                    + "Your progress is saved automatically, so you can resume where it left off. " + goOn, BuildListener.STALLED);
         }
         if (v == BuildWatch.HANG) {
             String quiet = BuildService.minutes(w.quietMs(now));
             log("prepare: no change of the job for " + quiet + (w.busy(now) ? " while the packer used CPU time" : " and no CPU time used by the packer") + ": it hangs at " + at
                     + "; its processes are ended and the job is kept as paused");
             endPacker(file, HUNG, "no progress for " + quiet, true);
-            throw new BuildListener.Failure(what + " made no progress for " + quiet + ", so it was stopped. What it made so far is kept. " + goOn, BuildListener.STALLED);
+            throw new BuildListener.Failure(what + " made no progress for " + quiet + ", so it was stopped. Your progress is saved automatically, so you can resume where it left off. " + goOn, BuildListener.STALLED);
         }
         log("prepare: no change of the job for " + BuildService.minutes(w.stallMs) + " and the packer does not run it: stalled at " + at + "; the job is kept as paused");
         endPacker(file, ENDED, null, false);

@@ -368,7 +368,7 @@ public final class BuildQueue {
             if (i.tries >= MAX_TRIES) {
                 i.state = STOPPED;
                 i.code = BuildListener.OTHER;
-                i.message = "The app ended " + i.tries + " times while building " + i.name() + ", so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.";
+                i.message = "The app closed " + i.tries + " times while building " + i.name() + ", so this game was skipped. Its build log shows how far it got. Tap Retry to build it again.";
                 items.add(firstOpen(), i);
             } else {
                 i.state = WAITING;

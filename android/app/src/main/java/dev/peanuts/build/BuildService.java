@@ -46,7 +46,7 @@ import java.util.Locale;
  *     ({@link BuildWatch}: an Error is caught, a packer that hangs or ended and was not started again is stopped, a native crash while importing stops that
  *     game at once);</li>
  * <li>before each game the queue waits while the phone is hot or the battery is low and not charging (upstream's PackPolicy, the packer's own rule, with the
- *     Go on anyway remembered for the device, #93), while a game of this app runs (an import and a Prepare beside it take its memory: 8 GB phones, #124), and
+ *     Continue anyway remembered for the device, #93), while a game of this app runs (an import and a Prepare beside it take its memory: 8 GB phones, #124), and
  *     while a build with mods runs (it shares the packer); it goes on by itself;</li>
  * <li>a game whose .nup does not fit the free space of its folder, or whose pack would have less than {@link #MIN_PACK_FREE} to be made in, stops before anything
  *     is written;</li>
@@ -166,7 +166,7 @@ public final class BuildService extends Service {
             else { unpark(this); stopSelf(startId); }   // Cancel all or Pause on a queue parked for the night
             return w != null ? START_STICKY : START_NOT_STICKY;
         }
-        if (ACTION_GO_ON.equals(action)) {   // the wait's Go on anyway: the heat wait is lifted for this run of the queue (CRITICAL or worse still waits)
+        if (ACTION_GO_ON.equals(action)) {   // the wait's Continue anyway: the heat wait is lifted for this run of the queue (CRITICAL or worse still waits)
             heatGoOn = true;
             Log.i(TAG, "queue: Go on anyway (from the notification): the heat wait is lifted until the queue ends");
             wakeWait();
@@ -354,7 +354,7 @@ public final class BuildService extends Service {
         }
     }
 
-    /** Whether Go on anyway lifts this heat wait (PackPolicy.canOverride: not at CRITICAL or worse) */
+    /** Whether Continue anyway lifts this heat wait (PackPolicy.canOverride: not at CRITICAL or worse) */
     private boolean canGoOn() {
         try {
             return Boolean.TRUE.equals(Upstream.call(Upstream.k("PackPolicy"), null, "canOverride", new Class<?>[] {String.class, int.class}, "thermal", thermal));
@@ -362,7 +362,7 @@ public final class BuildService extends Service {
     }
 
     /**
-     * The packer's remembered Go on anyway (PackService's PEANUTS prefs peanuts_heat / go_on_anyway, #93), read from its file: the ":pack" process writes it,
+     * The packer's remembered Continue anyway (PackService's PEANUTS prefs peanuts_heat / go_on_anyway, #93), read from its file: the ":pack" process writes it,
      * and this process's own SharedPreferences would keep what it read first
      */
     private boolean heatGoOnRemembered() {
@@ -476,7 +476,7 @@ public final class BuildService extends Service {
             if (part != null && part.isFile()) { BuildLogShare.line(this, it.titleId(), "queue: deleting what the import wrote: " + part); part.delete(); }
             if (part != null) deleteUnpacked(part);
             BuildLogShare.line(this, it.titleId(), "queue: the importer crashed on these game files: " + name + " stops, the queue goes on with the next game");
-            end = new String[] {"The app crashed while importing " + name + "'s game files, so the queue went on without it. What the import wrote was deleted. " + Prepare.RETRY_SHARE, BuildListener.OTHER};
+            end = new String[] {"The app crashed while importing " + name + "'s game files, so this game was skipped. What the import wrote was deleted. " + Prepare.RETRY_SHARE, BuildListener.OTHER};
         } else end = run(it.request, place);
         boolean ok = "".equals(end[1]);
         String code = ok ? "" : end[1], message = end[0];
@@ -485,7 +485,7 @@ public final class BuildService extends Service {
         boolean packerPaused = !ok && BuildListener.CANCELLED.equals(code) && !cancelled;
         if (timedOut && !ok) {
             q.requeue(it.id);
-            message = "Paused: Android allows only so much background work a day. The build of " + name + " goes on when you open the app.";
+            message = "Paused: Android allows only so much background work a day. The build of " + name + " continues when you open the app.";
             code = BuildListener.CANCELLED;
             ok = false;
         } else if (!ok && (pausing || packerPaused)) {
@@ -611,7 +611,7 @@ public final class BuildService extends Service {
      * PEANUTS: the run-time shaders the capture start did not reach too (notCaptured)
      */
     private String shadersLeftOut(BuildRequest r, File dump) {
-        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d of the shaders it makes while it runs were not made in the build, so some effects may not show.", notCaptured) : "");
+        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d of the shaders that are made while the game runs could not be made during the build, so some effects may not show.", notCaptured) : "");
     }
 
     private String shadersNotMade(BuildRequest r, File dump) {
@@ -736,8 +736,8 @@ public final class BuildService extends Service {
             if (prepareFailed != null) throw prepareFailed;
             if (!Kits.remote()) GenericProfile.forget(pack);
             try { Kits.keep(this, r.titleId, pack); } catch (IOException e) { log("build kit: its play files were not kept in the pack (" + e.getMessage() + ")"); }   // play takes them from the APK then
-            String nupNote = nupForPrograms == null ? "" : " It plays from one .nup" + (nupForProgramsBytes > 0 ? " of about " + Reimport.size(nupForProgramsBytes) : "")
-                    + " because it holds other games too, which playing its NSP directly leaves out.";   // #2603: why it is not played directly
+            String nupNote = nupForPrograms == null ? "" : " This game uses a .nup" + (nupForProgramsBytes > 0 ? " (about " + Reimport.size(nupForProgramsBytes) + ")" : "")
+                    + " because the NSP also contains other games, and they can't be played from the NSP directly.";   // #2603: why it is not played directly
             ok = true;
             message = name + " is ready to play." + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote;
             progress("done", 100, message);
@@ -1008,7 +1008,7 @@ public final class BuildService extends Service {
      * app's process ends: Android starts the service again (sticky), and the queue goes on with the next game
      */
     private void giveUpImport(BuildRequest r, long hangMs) {
-        String msg = "The import of " + name + " made no progress for " + minutes(hangMs) + " and did not stop, so the app ended it and the queue went on. " + Prepare.RETRY_SHARE;
+        String msg = "The import of " + name + " made no progress for " + minutes(hangMs) + " and did not stop, so the app ended it and the queue continued with the next game. " + Prepare.RETRY_SHARE;
         log("import: no progress for " + minutes(hangMs) + ", and no return " + minutes(Math.min(BuildWatch.GIVE_UP_MS, hangMs)) + " after it was asked to stop: " + name
                 + " is marked as stopped and the app's process ends, so the queue goes on when Android starts it again");
         File part = importPart(r);
@@ -1060,7 +1060,7 @@ public final class BuildService extends Service {
                 log("space: " + BuildLogBundle.size(free + left) + " free in " + dir + ", the import needs " + BuildLogBundle.size(importNeed) + ": not started");
                 throw new BuildListener.Failure("Not enough free space to import " + name + ": its game file needs about " + Reimport.size(importNeed)
                         + (unpackBytes > 0 ? " while the compressed files are unpacked" : "") + ", and " + Reimport.size(free + left) + " is free"
-                        + ". Nothing was written." + (nupForPrograms == null ? "" : " It needs a .nup because it holds other games too, which playing its NSP directly leaves out.")
+                        + ". Nothing was written." + (nupForPrograms == null ? "" : " The game needs a .nup because the NSP also contains other games, and they can't be played from the NSP directly.")
                         + " Free up some space, then tap Retry.\n" + dir, BuildListener.OUT_OF_SPACE);
             }
         }
@@ -1103,7 +1103,7 @@ public final class BuildService extends Service {
                 tmp.delete();
                 deleteUnpacked(tmp);
                 log("import: no progress for " + minutes(hangMs) + ": stopped (the importer returned " + rc + ": " + Importer.lastError() + ")");
-                throw new BuildListener.Failure("The import of " + name + " made no progress for " + minutes(hangMs) + ", so it was stopped and the queue went on." + (again ? kept : " What it had written was deleted.")
+                throw new BuildListener.Failure("The import of " + name + " made no progress for " + minutes(hangMs) + ", so it was stopped and the queue continued with the next game." + (again ? kept : " What it had written was deleted.")
                         + " " + Prepare.RETRY_SHARE, BuildListener.OTHER);
             }
             if (rc != 0) { tmp.delete();
@@ -1343,11 +1343,11 @@ public final class BuildService extends Service {
         return b.build();
     }
 
-    /** The wait before a game: why, and that it goes on by itself; Go on anyway for a heat wait it can lift */
+    /** The wait before a game: why, and that it goes on by itself; Continue anyway for a heat wait it can lift */
     private Notification waitNote(BuildQueue.Item next, String reason) {
         BuildQueue q = BuildPipeline.queue(this);
         Notification.Builder b = builder("Waiting to build " + next.name(), BuildQueue.waitText(reason), q.placeText(next));
-        if (BuildQueue.WAIT_HEAT.equals(reason) && canGoOn()) b.addAction(action("Go on anyway", ACTION_GO_ON, 3));
+        if (BuildQueue.WAIT_HEAT.equals(reason) && canGoOn()) b.addAction(action("Continue anyway", ACTION_GO_ON, 3));
         b.addAction(action("Cancel all", ACTION_CANCEL_ALL, 2));
         return b.build();
     }
@@ -1369,7 +1369,7 @@ public final class BuildService extends Service {
     private Notification pausedNote(BuildQueue q) {
         BuildQueue.Item next = q.next();
         int n = q.waiting().size();
-        String text = (next == null ? "" : next.name() + (n > 1 ? " and " + (n - 1) + " more " + (n == 2 ? "game wait." : "games wait.") : " waits.")) + " Open the app and tap Resume to go on.";
+        String text = (next == null ? "" : next.name() + (n > 1 ? " and " + (n - 1) + " more " + (n == 2 ? "game wait." : "games wait.") : " waits.")) + " Open the app and tap Resume to continue.";
         Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("The build queue is paused")
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true);
         b.setContentIntent(openBuilds("now"));

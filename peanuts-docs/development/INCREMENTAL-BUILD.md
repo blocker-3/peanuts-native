@@ -101,7 +101,7 @@ translation (`ondevice/logs/check.log`).
   its own job), its progress goes under a step of its own, and a timeout or a pause leaves it done. Its lines go to the job's logs (`check.log`, and the
   packer's own lines to `pack.log`), and the shaders step's `absent-shaders.tsv` in the job's folder is written again. The game plays as usual: the library is only read. The job's
   `split/` stays until the check is done.
-- It stops when a game starts (checked every 3 s, and once more before the tool runs), when the packer's policy pauses (battery, heat; a Go on anyway
+- It stops when a game starts (checked every 3 s, and once more before the tool runs), when the packer's policy pauses (battery, heat; a Continue anyway
   remembered for the phone counts for the check as for a build), or when a job starts
   (the job goes first: the packer starts it once the check has stopped; a Pause while it waits pauses that job). The stop is sent again every 3 s while the tool runs (one sent before its run began
   is lost), and a game that still runs beside it 20 s later ends the packer's process. It goes on another time from the results it kept.

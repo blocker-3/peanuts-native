@@ -372,7 +372,7 @@ final class Job {
         }
     }
 
-    /** What the service read when it paused by itself (PackPolicy.readings), and whether Go on anyway lifts this pause; cleared by the next state */
+    /** What the service read when it paused by itself (PackPolicy.readings), and whether Continue anyway lifts this pause; cleared by the next state */
     synchronized void reasonDetail(String readings, boolean goOn) {
         try {
             o.put("reason_detail", readings).put("go_on", goOn);
@@ -394,11 +394,11 @@ final class Job {
 
     synchronized int heatPauses() { return o.optInt("heat_pauses", 0); }
 
-    /** The phone keeps getting hot: Go on anyway comes first, with PackPolicy.HOT_AGAIN */
+    /** The phone keeps getting hot: Continue anyway comes first, with PackPolicy.HOT_AGAIN */
     synchronized boolean hotAgain() { return heatPauses() >= PackPolicy.HOT_AGAIN_AT; }
     // PEANUTS end
 
-    /** A pause Go on anyway lifts: the service's heat pause below CRITICAL (PackPolicy.canOverride) */
+    /** A pause Continue anyway lifts: the service's heat pause below CRITICAL (PackPolicy.canOverride) */
     synchronized boolean canGoOn() { return "paused".equals(state()) && o.optBoolean("go_on", false); }
 
     private JSONObject step(String s) {
@@ -685,26 +685,29 @@ final class Job {
             case "done": return "Ready to play.";
             case "failed": return PrepareText.failedText(STEP_TEXT[current()], error(), o.has("fix"));
             case "pending": return "Not started yet.";
-            case "paused": return "Paused: " + reasonText(reason()) + ". " + stepText() + "." + (reasonDetail().isEmpty() ? "" : "\n" + capital(reasonDetail()) + ".")
-                    + (canGoOn() && serviceAlive ? (hotAgain() ? "\n" + PackPolicy.HOT_AGAIN : "\nIf the phone does not feel hot, tap Go on anyway.") : "");   // PEANUTS: build text in the player's words (0.1.8); hotAgain (#803)
+            case "paused": return pausedHead(reason()) + " " + stepText() + "." + (reasonDetail().isEmpty() ? "" : "\n" + capital(reasonDetail()) + ".")
+                    + (canGoOn() && serviceAlive ? (hotAgain() ? "\n" + PackPolicy.HOT_AGAIN : "\nIf your phone doesn't feel hot, tap Continue anyway.") : "");   // PEANUTS: build text in the player's words (0.1.8); hotAgain (#803)
             case "running": return serviceAlive ? stepText() + step + quietText() + "."
-                    : "Stopped at " + PrepareText.lower(stepText()) + ". Tap Resume to go on from there.";
+                    : "Stopped at " + PrepareText.lower(stepText()) + ". Tap Resume to continue from there.";
             default: return s;
         }
     }
 
     private static String capital(String s) { return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1); }
 
+    /** A heat pause says it as the Builds page does ("Paused because your phone is too hot ..."); the others as "Paused: " and their reason */
+    static String pausedHead(String r) { return r.equals("thermal") ? PackPolicy.HEAT_PAUSED : "Paused: " + reasonText(r) + "."; }
+
     static String reasonText(String r) {
         switch (r) {
             case "user": return "by you";
-            case "battery": return "the battery is below 20 %. Plug in the charger to go on";   // PEANUTS: build text in the player's words (0.1.8)
-            case "thermal": return "the phone is too hot. It goes on from where it stopped when it has cooled down";   // PEANUTS: #803
+            case "battery": return "the battery is below 20 %. Plug in the charger to continue";   // PEANUTS: build text in the player's words (0.1.8)
+            case "thermal": return "the phone is too hot. The build will continue when it cools down";   // PEANUTS: #803
             case "timeout": return "Android allows only so much background work a day. Open the app and tap Resume";
             case "refused": return "Android did not let it start in the background. Open the app and tap Resume";
             case "apk": return "the app was updated, so the shaders are made again";
-            case "hung": return "it made no progress, so it was stopped. Tap Resume to go on";   // PEANUTS: the build queue's watchdog (dev.peanuts.build.BuildWatch, Prepare.HUNG)
-            case "ended": return "its process ended and was not started again. Tap Resume to go on";   // PEANUTS: the same (Prepare.ENDED)
+            case "hung": return "the build made no progress, so it was stopped. Tap Resume to continue";   // PEANUTS: the build queue's watchdog (dev.peanuts.build.BuildWatch, Prepare.HUNG)
+            case "ended": return "the build's process ended and did not restart. Tap Resume to continue";   // PEANUTS: the same (Prepare.ENDED)
             default: return r.isEmpty() ? "stopped" : r;
         }
     }

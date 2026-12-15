@@ -84,8 +84,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('forAll + Compressed.stepText(step, done, total)', imp)
         space = imp[imp.index('if (!again) {'):imp.index('long importStart')]
         self.assertIn('". Nothing was written."', space, 'the first import stops before anything is written when it does not fit')
-        self.assertIn('It needs a .nup because it holds other games too', space, 'and the space failure says why a .nup is made')
-        self.assertIn('" It plays from one .nup"', svc, 'the ready card says it too')
+        self.assertIn('The game needs a .nup because the NSP also contains other games', space, 'and the space failure says why a .nup is made')
+        self.assertIn('" This game uses a .nup"', svc, 'the ready card says it too')
         pipe = self.read(BUILD / 'BuildPipeline.java')
         self.assertIn('public static String otherPrograms(String titleId) { return Upstream.otherPrograms(titleId); }', pipe)
         up = self.read(BUILD / 'Upstream.java')
@@ -106,8 +106,8 @@ class Wiring(unittest.TestCase):
     def test_the_page_says_it(self):
         g = self.read(MAIN / 'dev/peanuts/ui/GameSheet.java')
         self.assertIn('|| !directChoiceOk() || nupForPrograms() != null) return false;', g, 'the page never says direct for such a game')
-        self.assertIn('"One .nup for all of its games first, " + forAll', g, 'the Build tile says why and how big')
-        self.assertIn('" It holds other games too, which need a .nup: Rebuild makes one from your files first ("', g)
+        self.assertIn('"Needs a .nup for all the games in this file first, " + forAll', g, 'the Build tile says why and how big')
+        self.assertIn('" This file also contains other games, so a .nup is needed. Rebuild makes one from your files first ("', g)
         self.assertIn('removes the direct folder once the build is ready.', g)
         self.assertNotIn('and removes the direct folder.")', g)
 

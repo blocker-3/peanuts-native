@@ -98,7 +98,7 @@ Settings › Help › **Readiness check** counts how often Android stopped a gam
 | Code | The notice says | What to do |
 |---|---|---|
 | `files-missing` | "The game's files are missing or were moved." | Hold the cover › **Files** › **Folders** shows where the game, its pack and its saves are. A game file that moved shows as **File gone** on Home ([Library and files](library-and-files.md)). If the files are there, build the game again (hold its cover › **Build** › **Rebuild**). |
-| `pack-mismatch` | "This game's prepared files do not fit this app version." | Hold the cover › **Build** › **Rebuild** ("Makes again what no longer fits this app version"). |
+| `pack-mismatch` | "This game's prepared files do not fit this app version." | Hold the cover › **Build** › **Rebuild** ("Rebuild the parts that are out of date for this version of the app"). |
 | `crash-storage` | "Part of the game's files could not be read from storage." | Check the free space and the microSD card the game is on, then start the game again ([Library and files](library-and-files.md)). |
 | `save-journal` | "An earlier save was interrupted, so the save is held back." | Hold the cover › **Saves** › **Restore saves** and bring back a backup ([Saves and users](../faq/saves-and-users.md)). |
 
