@@ -128,8 +128,8 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         int only = red.indexOf(GUEST_VULKAN_ONLY);
         if (only >= 0) {
             String rest = red.substring(only + GUEST_VULKAN_ONLY.length()).trim(), version = rest.contains(";") ? rest.substring(0, rest.indexOf(';')).trim() : "";
-            return coded(ID_GUEST_VULKAN, step, code, red, new Failure(what + " This game plays only with " + (version.isEmpty() ? "" : version + ", ")
-                    + "the version its Vulkan shaders were checked on. Add that update to the game, then build again.", detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0));
+            return coded(ID_GUEST_VULKAN, step, code, red, new Failure(what + " This game requires " + (version.isEmpty() ? "the version its Vulkan shaders were tested with."
+                    : version + ", as its Vulkan shaders were tested with this version.") + " Add the required update and build again.", detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0));
         }
         // PEANUTS end
         if (red.contains("MemoryError") || red.contains("out of memory") || code == 137)

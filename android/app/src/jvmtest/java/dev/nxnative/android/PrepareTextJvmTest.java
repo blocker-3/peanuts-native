@@ -224,14 +224,14 @@ public final class PrepareTextJvmTest {
                 + "here is c7c02b758c0e18407e87f68971d26c7f, so this version cannot be played: build the game with that version", log);
         plain(f.text, "a guest Vulkan game's other version");
         check(f.id.equals(PrepareText.ID_GUEST_VULKAN) && f.fix.equals(PrepareText.FIX_NONE) && f.cause.equals(PrepareText.CAUSE_GUEST_VULKAN) && f.text.equals("Converting the game's code "
-                + "stopped. This game plays only with version 1.0.38233 (v589824), the version its Vulkan shaders were checked on. Add that update to the game, then build again."),
+                + "stopped. This game requires version 1.0.38233 (v589824), as its Vulkan shaders were tested with this version. Add the required update and build again."),
                 "guest Vulkan: " + f.text);
         check(f.detail.startsWith("build-guest-vulkan-version: Converting the game's code, code 1, Hades draws") && f.detail.contains("c7c02b758c0e18407e87f68971d26c7f"),
                 "guest Vulkan: the build IDs in Details: " + f.detail);
         check(PrepareText.failureSummary("Converting the game's code", f.text, f.detail).equals(f.text), "guest Vulkan: the card's line");
         f = PrepareText.toolStopped("Finishing up", 1, "[RED] this game " + PrepareText.GUEST_VULKAN_ONLY, log);
-        check(f.fix.equals(PrepareText.FIX_NONE) && f.cause.equals(PrepareText.CAUSE_GUEST_VULKAN) && f.text.equals("Finishing up stopped. This game plays only with the version "
-                + "its Vulkan shaders were checked on. Add that update to the game, then build again."), "guest Vulkan without a version, said once: " + f.text);
+        check(f.fix.equals(PrepareText.FIX_NONE) && f.cause.equals(PrepareText.CAUSE_GUEST_VULKAN) && f.text.equals("Finishing up stopped. This game requires the version "
+                + "its Vulkan shaders were tested with. Add the required update and build again."), "guest Vulkan without a version, said once: " + f.text);
         // PEANUTS end
 
         // The progress line never says "0 of 0"
