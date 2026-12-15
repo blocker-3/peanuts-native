@@ -156,6 +156,13 @@ class Verdicts(Base):
         d = self.digest(start() + ['libc++abi: terminating due to uncaught exception of type St9bad_alloc: std::bad_alloc'], exit_file=rec)
         self.assertEqual((d['verdict']['kind'], d['verdict']['rule']), ('out_of_memory', 'bad-alloc'))
 
+    def test_heat_pause_rule(self):   # the launcher's words for a heat pause, now and before they were reworded
+        row = next(l for l in (REPO / 'dm/tools/log_rules.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('prepare-hot\t'))
+        for words in ('Paused because your phone is too hot. The build will continue when it cools down.', 'Paused: the phone is too hot. It goes on'):
+            self.assertRegex(words, row.split('\t')[2])
+        policy = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/PackPolicy.java').read_text(encoding='utf-8')
+        self.assertRegex(policy, r'HEAT_PAUSED = "(?:' + row.split('\t')[2] + ')')
+
     def test_clean_run_with_fps(self):
         d = self.digest(start() + frames(3) + ['[dm] [lifecycle] background: threads\' CPU since the last pause or resume 1.00 s in 2.0 s (40 threads)',
                                                '[dm] received SIGTERM: graceful exit', '[dm] graceful exit done (0.120 s)'])

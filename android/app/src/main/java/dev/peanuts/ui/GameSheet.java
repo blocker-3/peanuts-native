@@ -516,7 +516,7 @@ public final class GameSheet {
         BuildSteps.Now n = BuildSteps.now(a);
         if (n == null || n.mods || !titleId.equalsIgnoreCase(n.titleId)) return;
         String step = n.stage >= 0 ? BuildSteps.NAMES[n.stage] : "Starting";
-        String wait = BuildPipeline.goOnOffered(titleId) ? "Paused: the phone is too hot" : null;
+        String wait = BuildPipeline.goOnOffered(titleId) ? "Build paused because your phone is too hot." : null;
         liveStep.setText(wait != null ? wait : step);
         livePct.setText(n.percent + " %");
         Motion.progress(liveBar, Math.max(0, Math.min(100, n.percent)), false);

@@ -345,7 +345,7 @@ class ReviewFixes(unittest.TestCase):
     def test_help_and_wiki_describe_two_menus(self):
         h = (APP / 'main/java/dev/peanuts/ui/SettingsHelp.java').read_text(encoding='utf-8')
         self.assertNotIn("in-game panel's Mods tab", h)
-        self.assertIn('pressed, the game menu; held, the quick menu', h)
+        self.assertIn('Press the menu button for the game menu or hold it for the quick menu', h)
         self.assertIn("The quick menu's Cheats and Mods tabs", h)
         side = (REPO / 'peanuts-docs/players/Side-Panel-In-Game.md').read_text(encoding='utf-8')
         for s in ('# The in-game menus', '## The game menu', '### Cheats', '### Mods', '## Layout'):

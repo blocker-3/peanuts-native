@@ -26,62 +26,62 @@ public final class SettingsHelp {
     static {
         Map<String, Help> m = new HashMap<>();
         // Library
-        put(m, "Game folder", "A folder the app looks in for your games: NSP, NSZ, XCI and XCZ files, .nup files and dump folders. Everything inside shows on Home. Open it to remove it from the list; its files stay where they are.", null);
-        put(m, "Update and DLC folder", "A folder with game updates and DLC as NSP or NSZ files, matched to their games by title ID. Open it to remove it from the list; its files stay where they are.", null);
-        put(m, "Build folder", "Where new builds are written, on the phone or on an SD card. The first folder is the default, and a game page can pick another.", null);
-        put(m, "Frontend pictures", "The folder where your frontend, such as ES-DE or Cocoon, keeps the covers and pictures it scraped. Each game takes its cover and banner from there, and Game options › Pictures can still choose others. The app only reads the folder.", null);
-        put(m, "Saves folder", "One folder for every game's save, each in a folder named after its title ID, so a sync app such as Syncthing or a save editor can reach them, and they stay when the app is uninstalled. Setting it copies your saves there, and a game with a different save in each place asks which one to keep; nothing is deleted. A game with its own save folder keeps that one. Open it to pick another or turn it off.", null);
-        put(m, "Frontend folder", "A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.", null);
-        put(m, "Add folder", "Adds a folder with games, with updates and DLC, for builds, for your saves, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.", null);
-        put(m, "Folders", "One game's folders: where its game files, its pack and its saves are. With more than one game, it asks which game first.", null);
-        put(m, "Rescan", "Reads the folders again, for games you added or removed while the app was open.", null);
-        put(m, "Load NSP / XCI directly", "Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.", "Off");
-        put(m, "Free up space", "Deletes the original dump of a game that is built already. The game keeps playing from its build. Keep the original while a later update may come: an update needs it.", null);
-        put(m, "Storage", "Finds leftovers and old files the app no longer needs, and removes the ones you tick. Saves are never listed.", null);
-        put(m, "Played", "The time you played every game in this app, counted only while a game runs. Each game's own time is on its page and on the second screen's card.", null);
+        put(m, "Game folder", "Games in this folder appear on Home. Supported formats include NSP, NSZ, XCI, XCZ, .nup files, and dump folders. To remove the folder from your library, open its entry. Your files stay on the device.", null);
+        put(m, "Update and DLC folder", "The app matches NSP and NSZ updates and DLC to games by title ID. To remove this folder from your library, open its entry. Your files stay on the device.", null);
+        put(m, "Build folder", "New builds are saved to the first folder in this list, on your phone or SD card. To use a different folder for a game, choose it on the game's page.", null);
+        put(m, "Frontend pictures", "Use covers and banners from your frontend's artwork folder, such as the one used by ES-DE or Cocoon. To change the artwork for a game, open Game options › Pictures. The app only reads this folder.", null);
+        put(m, "Saves folder", "Choose a folder to copy your saves to, with a subfolder for each game's title ID. You can sync or edit these saves with other apps, and they stay on your device if you uninstall Peanuts Native. If two saves differ, you'll be asked which to keep. Copying saves here doesn't delete any files. Games with a separate save folder keep using it. Open this setting to change folders or turn it off.", null);
+        put(m, "Frontend folder", "Choose a folder for a frontend such as Cocoon. For each game that's ready to play, the app creates a launch file named after the game. The app keeps these files up to date and leaves other files alone. Open this setting to turn it off.", null);
+        put(m, "Add folder", "Choose what the folder is for, then select it on your phone or SD card. You can add folders for games, updates and DLC, builds, saves, frontend artwork, or frontend launch files.", null);
+        put(m, "Folders", "View the folders for a game's files, pack, and saves. If you have more than one game, select a game first.", null);
+        put(m, "Rescan", "Refresh your library after adding or removing game files while the app is open.", null);
+        put(m, "Load NSP / XCI directly", "Build and play supported NSP and XCI files directly to save storage space. Keep the original files in place and your keys in the app. Both are needed each time you start the game. NSZ and XCZ files are still imported as .nup files.", "Off");
+        put(m, "Free up space", "Delete the original dump after building a game. You can still play the existing build. Keep the dump if you plan to update the game later.", null);
+        put(m, "Storage", "Review files the app no longer needs and choose which to delete. Saves are never listed.", null);
+        put(m, "Played", "Total time spent playing across all games. Time is counted only while a game is running. To see the time for one game, open its page or check its card on the second screen.", null);
         put(m, "Only while charging", "New builds start only while your phone is charging. If you unplug your phone during a build, the build will continue.", "Off");
-        put(m, "Overnight", "New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.", "Off");
-        put(m, "Ignore PCs", "A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.", "Off");
+        put(m, "Overnight", "New builds can start between 23:00 and 7:00. At 7:00, the current build continues and queued builds wait until the next night. On Android 14 and later, the app asks once for Alarms & reminders permission so builds can start on time.", "Off");
+        put(m, "Ignore PCs", "Hide build progress and available games from computers connected over adb. Turn this off to show them on Home. You can still use adb commands either way.", "Off");
         // Console
-        put(m, "Keys", "Your console's prod.keys. The app needs them to read inside NSP and XCI files and to build a game. They stay inside the app.", null);
-        put(m, "Firmware", "Your console's firmware, from a folder or a .zip. The app takes its fonts and Mii parts from it. Use the same version as your keys.", null);
-        put(m, "Console language", "The default language and region (such as English, Spanish or Japanese) every game starts in. Once set, each game's Default follows this language instead of the phone's, and a game's own Game language setting can still override it with any fixed language.", "Phone's language");
-        put(m, "Time of day", "The clock a game sees from its next start.", "The phone's clock");
+        put(m, "Keys", "The app uses your console's prod.keys file to read NSP and XCI files and build games. Your keys are stored only in the app.", null);
+        put(m, "Firmware", "Select your console's firmware folder or .zip file. Games use its fonts and Mii parts. Choose the firmware version that matches your keys.", null);
+        put(m, "Console language", "Set the default language and region for games. By default, games use your phone's language. To override this for one game, change its Game language setting.", "Phone's language");
+        put(m, "Time of day", "Set the time shown in games. Changes apply the next time you start a game.", "The phone's clock");
         // Graphics
-        put(m, "GPU driver", "The Vulkan driver games run on: the phone's own, or one you installed. A game can have its own.", "System");
-        put(m, "Console mode", "Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, up to 720p, which is lighter. Unset, each game uses its own mode.", "Each game's own");
-        put(m, "Resolution", "The size games with a choice of their own draw at.", "Phone 1080p");
-        put(m, "Resolution scale", "Draws the game's picture at a multiple of the size the game asks for. Above 1x is sharper and needs more of the GPU, below 1x is lighter. From the next start.", "1x");
+        put(m, "GPU driver", "Choose your phone's Vulkan driver or one you've installed. You can also choose a driver for an individual game.", "System");
+        put(m, "Console mode", "Docked mode supports up to 1080p. Handheld mode supports up to 720p and uses less GPU power. Leave this unset to use each game's own mode.", "Each game's own");
+        put(m, "Resolution", "Choose the rendering resolution for games that support this setting.", "Phone 1080p");
+        put(m, "Resolution scale", "At 1x, games render at their normal resolution. Higher values produce a sharper image but use more GPU power. Lower values reduce the GPU workload. Changes apply the next time you start a game.", "1x");
         put(m, "Upscaler", "How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it, the plain filters only scale.", "SGSR 1");
         put(m, "FSR sharpness", "How strongly FSR sharpens the picture. Higher is crisper and can show hard edges.", "Default");
-        put(m, "CRT filter", "Draws the picture as a CRT shows it: scanlines, and for the CRT looks an aperture-grille mask and a vignette, curved as well. A game can have its own, and the quick menu changes it live.", "Off");
-        put(m, "CRT filter on the bottom screen", "Draws the same CRT filter look on a game's companion screen on the bottom screen too, live. Android 13 and later; not on the companion beside the game.", "Off");
-        put(m, "Dynamic resolution", "Lets a game draw smaller while a scene is heavy, so its frame rate holds.", "40%");
+        put(m, "CRT filter", "Give games the look of a CRT television. Choose scanlines alone or add an aperture grille, darkened edges, and optional screen curvature. You can set the filter per game or change it in the quick menu while playing.", "Off");
+        put(m, "CRT filter on the bottom screen", "Apply the CRT filter to the companion on the bottom screen. Companions shown beside the game are unaffected. Requires Android 13 or later.", "Off");
+        put(m, "Dynamic resolution", "Allow games to lower their resolution during demanding scenes to help maintain a steady frame rate.", "40%");
         put(m, "Frame rate cap", "The highest frame rate games run at. A lower cap saves battery and keeps the device cooler.", "60 fps");
-        put(m, "Frame generation", "Draws frames between the game's own, for smoother motion with a little more input delay. Needs Lossless.dll.", "Off");
-        put(m, "Use fast cores", "Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.", "Off");
+        put(m, "Frame generation", "Generate extra frames between the game's frames for smoother motion, with slightly more input delay. Requires Lossless.dll.", "Off");
+        put(m, "Use fast cores", "Run the game's busiest threads on the processor's faster cores. This can improve performance, but your phone may get slightly warmer.", "Off");
         put(m, "Overlay", "Shows the frame rate and other values over the game. Tap the row to pick what it shows.", "On");
         // Controls
-        put(m, "Controllers", "Each player and the controller on it: its button mapping, the set-up, sticks and rumble. Kept for each controller.", null);
+        put(m, "Controllers", "Assign a controller to each player and adjust button mappings, sticks, and rumble. Settings are saved separately for each controller.", null);
         put(m, "On-screen controller", "The touch controls over the game: their layout, when they show, their size and opacity, and vibration.", null);
-        put(m, "Controller: in-game panel", "How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.", "Home, or hold − and +");
-        put(m, "Quick menu button", "A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.", "Not set");
+        put(m, "Controller: in-game panel", "Choose how to open the menus with your controller. Press the menu button for the game menu or hold it for the quick menu. On the touchscreen, swipe in from the left edge for the game menu or from the right edge for the quick menu.", "Home, or hold − and +");
+        put(m, "Quick menu button", "Assign a button to open the quick menu directly. Home (Back on the AYN Thor) still opens the game menu when pressed and the quick menu when held.", "Not set");
         // Screens
-        put(m, "Bottom screen", "On a device with a second screen: the game you are on, with Play and its page, while you are in the app. Off leaves that screen to Android.", "On");
-        put(m, "Games without a companion", "What the second screen shows while you play a game that has no companion: Android's own screen, the game's live stats, or its cover. The stats page's gear picks what it shows and its OLED guards.", "Stats");
-        put(m, "Swap screens", "Starts games on the other screen and the companion on this one, for a clip-on top screen. From the next game start.", "Off");
-        put(m, "Match main screen brightness", "While a companion shows, its screen follows the brightness of the main screen. Off leaves each screen's brightness to Android, so the second screen keeps its own. From the next game start.", "Off");
+        put(m, "Bottom screen", "Show the selected game on the second screen while browsing the app. From there, you can start the game or open its page. Turn this off to let Android manage the second screen.", "On");
+        put(m, "Games without a companion", "Choose what appears on the second screen during play: Android, live stats, or the game's cover. Tap the gear on the stats page to choose which stats to show or adjust OLED protection.", "Stats");
+        put(m, "Swap screens", "Switch the game and companion between screens the next time you start a game. Use this with a clip-on top screen.", "Off");
+        put(m, "Match main screen brightness", "Match the companion screen's brightness to the main screen. When this is off, Android manages each screen's brightness separately. Changes apply the next time you start a game.", "Off");
         put(m, "Dual-screen companions", "Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.", null);
-        put(m, "Companion beside the game", "On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.", "On");
-        put(m, "Companion on a TV", "While you play on this device, a TV or monitor connected by cable or wireless shows the game's companion. With Play on the TV the game goes to the TV, and its companion stays on this device.", "Off");
-        put(m, "TV and monitors", "What a connected TV or monitor shows. System leaves it to Android and the device, as for any app. Play on the TV starts a game full screen there, and the screen it left goes black.", "System");
+        put(m, "Companion beside the game", "On a single-screen device, connect a controller to show the game and companion together. To move or resize them, open Arrange screens in the in-game menu. Without a controller, the game uses the full screen for touch controls.", "On");
+        put(m, "Companion on a TV", "Show the companion on a wired or wireless TV or monitor while you play on this device. Choose Play on the TV to play there and keep the companion on this device.", "Off");
+        put(m, "TV and monitors", "Choose what appears on a connected display. System uses Android's display settings. Play on the TV shows the game full screen on the connected display and leaves this device's game screen black.", "System");
         put(m, "Screen rotation", "Whether a game keeps the screen in landscape (either side, or one fixed side), or turns with the phone.", "Landscape");
-        put(m, "Keep the screen on while preparing", "Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.", "On");
+        put(m, "Keep the screen on while preparing", "Keep the screen on while Home is open and a game is being prepared. Some phones stop preparation when the screen turns off.", "On");
         // Users
         put(m, "Users", "The console's users, each with saves of their own, and the one games start with.", "Player");
         put(m, "Miis", "Make Miis of your own. Games that ask for a Mii list them as the console's.", null);
-        put(m, "amiibo", "Lets games find your amiibo on Peanuts' own stand, no figure or keys needed. Off, a game finds no amiibo, as before. A game's own amiibo switch in its Game options comes first. From the next start.", "Off");
-        put(m, "amiibo pictures", "Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it, while amiibo is on, and keeps it on this device. Off, the app downloads nothing for amiibo and shows its own card.", "Off");
+        put(m, "amiibo", "Use virtual amiibo without a figure or amiibo keys. To override this setting for a game, open Game options. Changes apply the next time you start a game.", "Off");
+        put(m, "amiibo pictures", "When amiibo is on, download pictures from AmiiboAPI on GitHub (raw.githubusercontent.com) as you view them. Pictures are saved on this device. Turn this off to show a plain card without downloading pictures.", "Off");
         // App
         put(m, "Home view", "How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.", "Grid");
         put(m, "Haptics", "The app's touch feedback. System follows Android's setting, Off turns the app's own feedback off.", "System");
@@ -89,23 +89,23 @@ public final class SettingsHelp {
         put(m, "Motion", "The app's animations and the moving backgrounds. System follows Android's setting, Reduced keeps fades and progress only.", "System");
         put(m, "Sounds", "Soft sounds for each step, choice and Play, in the app and in the in-game menus. Silent when Android's touch sounds are off or the phone is on silent.", "Off");
         put(m, "Pop-ups", "Short messages over the game and in the app, like when the second screen hides or comes back. Off shows none.", "On");
-        put(m, "Place in games", "Where pop-ups show in a game. At the top they come down from the top edge, at the bottom left and right they slide in from that side. Short ones stack away from the edge, the newest nearest it; a longer one shows alone. In the app they always show at the top center, joined into one.", "Top center");
-        put(m, "Pop-up time", "How long a pop-up stays before it goes. A warning stays half as long again. With TalkBack on, as long as Android's accessibility timeout asks.", "3 seconds");
+        put(m, "Place in games", "Choose where pop-ups appear while you play. They slide in from the nearest edge. Short pop-ups stack with the newest closest to that edge. Longer ones appear alone. Outside games, pop-ups are grouped at the top center.", "Top center");
+        put(m, "Pop-up time", "Set how long pop-ups stay on screen. Warnings stay 50% longer. When TalkBack is on, the app uses Android's accessibility timeout.", "3 seconds");
         put(m, "Pop-up size", "The size of a pop-up's text, and with it the pop-up.", "Normal");
         put(m, "Pop-ups at once", "How many pop-ups show at the same time. The others wait their turn.", "Up to four");
         put(m, "Pop-up sound", "The menus' soft open sound when a pop-up comes. Only while Sounds is on.", "On");
         put(m, "Mods tab", "The quick menu's Cheats and Mods tabs: the game's cheats and mods while it runs, each tab when the game has some. A game's own Mods & Cheats page can hide them for that game.", "On");
         put(m, "App update", "A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.", null);
         put(m, "Check for updates", "Looks for a newer version of the app on GitHub.", null);
-        put(m, "Beta updates", "A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.", null);
-        put(m, "Changelog", "What the version of the app you have brought. It comes from the app's releases on GitHub once and is kept, so it shows without internet after that.", null);
+        put(m, "Beta updates", "Get beta versions about a day before the full release. Turning this off removes any pending beta offer. If you've already installed a beta, you'll keep it until the next update.", null);
+        put(m, "Changelog", "See what changed in your installed version. The app downloads the release notes from GitHub once so you can read them offline.", null);
         put(m, "Build kits", "A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. Ready ahead, a build starts at once and works without internet. Allow unsigned build kits, off unless you turn it on, also takes kit files no release names, each only after you say yes to it; the project has not checked them.", "For my games");
         put(m, "Mod kits", "A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.", "Off");
-        put(m, "Smooth Experience", "A game starts and plays without technical details: a peanut and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail.", "On");
+        put(m, "Smooth Experience", "Show the game's cover and a peanut icon during startup, and hide graphics notices while you play. Turn this on to adjust the options below. The full technical details are still available in the logs.", "On");
         put(m, "Start screen", "Part of Smooth Experience: the game's cover and a peanut instead of log lines, until the game shows.", "On");
         put(m, "Preparing graphics notice", "Part of Smooth Experience: no notice while a game makes graphics in the background. On a first run parts of the picture may be missing for a moment.", "On");
         put(m, "Graphics driver notice", "Part of Smooth Experience: no notice when the graphics driver left out parts of the picture.", "On");
-        put(m, "Play with other apps' sound", "Off, starting a game pauses music or a video, as most games do. On, they keep playing beside the game, a video in picture-in-picture too, and a phone call still pauses the game's sound. From the next game start.", "Off");
+        put(m, "Play with other apps' sound", "Keep music and videos from other apps playing during a game, including picture-in-picture video. When this is off, starting a game pauses that playback. Phone calls still pause game audio. Changes apply the next time you start a game.", "Off");
         // Help
         put(m, "Readiness check", "Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.", null);
         put(m, "Graphics self-test", "Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.", null);
@@ -115,7 +115,7 @@ public final class SettingsHelp {
         put(m, "Advanced", "Every switch the app's host offers, by area, with a search. Each starts at Auto, which writes nothing.", "Auto");
         put(m, "Tester settings", "Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution.", "Off");
         put(m, "ADB control (debug)", "Lets adb commands add games, start Prepare and install GPU drivers. Turn it on only while you use adb.", "Off");
-        put(m, "Developer view", "Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.", null);
+        put(m, "Developer view", "Show diagnostic messages, such as warnings about unknown switches or ignored adb commands, and use technical labels in the in-game menu. Turn this off to use plain labels and send diagnostic messages only to the log.", null);
         ALL = Collections.unmodifiableMap(m);
     }
 

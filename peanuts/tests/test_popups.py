@@ -114,7 +114,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"This one waited its turn"', p)
         self.assertIn('margin = side;', p, 'over the game as near the top or bottom edge as the sides')
         self.assertIn('wi.getInsets(WindowInsets.Type.systemBars())', p, 'clear of the system bars where they show')
-        self.assertIn('In the app they always show at the top center', read(UI / 'SettingsHelp.java'))
+        self.assertIn('Outside games, pop-ups are grouped at the top center', read(UI / 'SettingsHelp.java'))
 
     def test_settings(self):
         p = read(UI / 'Popups.java')
