@@ -15,6 +15,10 @@ build	v458752	?	main=e77331aa7883b5886f853491d38d61ef	subsdk0=c781dd63daf0ddcdb9
 package	v458752
 shader_versions	v458752
 
+# ---- Cheats ----
+# off by default; see README.md, Cheats
+cheats	cheats/E77331AA7883B588.txt
+
 # ---- Files ----
 # every module main imports from
 modules	main subsdk0 sdk
