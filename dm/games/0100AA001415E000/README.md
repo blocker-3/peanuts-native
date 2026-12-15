@@ -7,7 +7,7 @@ SQUARE ENIX CO., LTD. **Unity 2020.3.37f1** IL2CPP with FMOD, rendering with **N
 
 **Boots and plays on the system driver and on Turnip Duo v5.1; the tables are still the generated ones.** The game reaches the title screen, a new game and the opening story scenes at about 60 fps. Turnip 27.0.0-R2 draws noise on the Adreno 722 ([Tested on](#tested-on), [Open](#open)). The Android shader library translated 3,753 of 3,753 shaders (3,796 SPIR-V modules, valid for Vulkan 1.3). On a Thor with Turnip 27.0.0-R2 a 20.8-minute played run (Narshe, the world map, several battles, saves) and a 2-minute load test ran at 60 fps with no crash, no device lost and no `VK_ERROR`; the memory rows held ([Tested on](#tested-on)). On the Duo, play is still untested: no session there was longer than 70 s.
 
-The profile is for version 458752, the update, which is a whole snapshot of the app: its RomFS has 2,535 files (1.29 GB). The dump folder has no control data, so the display version is `?`.
+The profile is for version 458752, the update, which is a whole snapshot of the app: its RomFS has 2,535 files (1.29 GB). The console shows it as 1.2.1_5 (the dump folder has no control data).
 
 ## Tested on
 

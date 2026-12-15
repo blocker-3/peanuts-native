@@ -11,7 +11,7 @@ ipa	FinalFantasyVIPixelRemaster.ipa
 app_category	public.app-category.games
 
 # ---- Versions ----
-build	v458752	?	main=e77331aa7883b5886f853491d38d61ef	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+build	v458752	1.2.1_5	main=e77331aa7883b5886f853491d38d61ef	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
 package	v458752
 shader_versions	v458752
 
